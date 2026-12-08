@@ -658,6 +658,3 @@ All review boxes intentionally remain unchecked; they track remaining review, no
 - [ ] Approve the requirements baseline after resolving or explicitly deferring blockers.
 - [ ] Review and approve the proposed architecture before application development; permission to proceed to architecture proposals has been supplied, but design choices remain subject to approval.
 
-**Developer review record:** D1 pending; D2 pending; D3 pending. No team approval recorded.
-
-**Recommended next step:** carry the mandatory ₹0 constraint into architecture proposals, resolve blocking details, and record approvals before implementation. GitHub commit/push/PR actions still need explicit authorization. This documentation update does not authorize commits, pushes, merges, deployment, dependency installation, or application code; prior permission to proceed to architecture proposals does not finalize their decisions.
