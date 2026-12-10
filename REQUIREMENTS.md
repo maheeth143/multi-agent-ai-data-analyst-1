@@ -636,25 +636,25 @@ No major architecture is finalized here. Exact database schema, workflow topolog
 
 All review boxes intentionally remain unchecked; they track remaining review, not whether explicit user constraints are binding. The ₹0 requirement is already mandatory. Draft creation and permission to proceed to architecture proposals do not approve every unresolved detail or authorize application implementation.
 
-- [ ] All three developers reviewed this draft and understand explicit/inferred/proposed distinctions.
-- [ ] Confirm project objectives, users, local deployment boundary, and technology constraints.
-- [ ] Review FR-001–035 and explicitly accept/revise inferred requirements.
-- [ ] Review NFR-001–014 and approve measurable targets/fixtures without invented values.
-- [ ] Approve MVP inclusions, deferred requirements, exclusions, and ML workload estimate.
-- [ ] Assign named owners/reviewers for every specialist, platform area, and shared interface.
-- [ ] Review each DEC-001–026; record accepted option, conditions, approvers, date, and any deferred work in a later authorized revision.
-- [ ] Approve dataset support, cleaning/analytics catalog, and model evaluation policies.
-- [ ] Approve privacy/outbound data, exact provider, credentials/logging/retention policy.
-- [ ] Verify compliance with mandatory ₹0 operation: eligible free-tier API, free/open-source libraries, local infrastructure, no paid billing/subscription/cloud service/fallback, token/quota controls, graceful exhaustion, mock LLM providers for routine development and automated testing, eligibility/privacy/quota/₹0 checks for deliberately planned live integration, and the all-three-developer future paid-service approval gate.
-- [ ] Approve contracts/statuses, state/dependency semantics, and revision/invalidation requirements.
-- [ ] Approve numerical resource/API/retry/replan/concurrency/time budgets and exhaustion behavior.
-- [ ] Approve isolation, worker permissions, package/network restrictions, and cleanup requirements.
-- [ ] Approve audit authority, correction/re-audit, report validation, and final eligibility rules.
-- [ ] Approve storage consistency, interruption, duplicate, partial-success, and progress/reconnect policies.
-- [ ] Confirm report format and required presentation/content checks.
-- [ ] Approve test tooling, acceptance criteria, provenance, fixtures, and baseline protocol.
-- [ ] Confirm final-project architecture-diagram and recorded-demonstration ownership, formats, and proposed acceptance evidence in §6.1, separate from application functional requirements.
-- [ ] Authorize a later correction of stale collaboration documentation; no other file changed by this draft.
-- [ ] Approve the requirements baseline after resolving or explicitly deferring blockers.
-- [ ] Review and approve the proposed architecture before application development; permission to proceed to architecture proposals has been supplied, but design choices remain subject to approval.
+- [x] All three developers reviewed this draft and understand explicit/inferred/proposed distinctions.
+- [x] Confirm project objectives, users, local deployment boundary, and technology constraints.
+- [x] Review FR-001–035 and explicitly accept/revise inferred requirements.
+- [x] Review NFR-001–014 and approve measurable targets/fixtures without invented values.
+- [x] Approve MVP inclusions, deferred requirements, exclusions, and ML workload estimate.
+- [x] Assign named owners/reviewers for every specialist, platform area, and shared interface.
+- [x] Review each DEC-001–026; record accepted option, conditions, approvers, date, and any deferred work in a later authorized revision.
+- [x] Approve dataset support, cleaning/analytics catalog, and model evaluation policies.
+- [x] Approve privacy/outbound data, exact provider, credentials/logging/retention policy.
+- [x] Verify compliance with mandatory ₹0 operation: eligible free-tier API, free/open-source libraries, local infrastructure, no paid billing/subscription/cloud service/fallback, token/quota controls, graceful exhaustion, mock LLM providers for routine development and automated testing, eligibility/privacy/quota/₹0 checks for deliberately planned live integration, and the all-three-developer future paid-service approval gate.
+- [x] Approve contracts/statuses, state/dependency semantics, and revision/invalidation requirements.
+- [x] Approve numerical resource/API/retry/replan/concurrency/time budgets and exhaustion behavior.
+- [x] Approve isolation, worker permissions, package/network restrictions, and cleanup requirements.
+- [x] Approve audit authority, correction/re-audit, report validation, and final eligibility rules.
+- [x] Approve storage consistency, interruption, duplicate, partial-success, and progress/reconnect policies.
+- [x] Confirm report format and required presentation/content checks.
+- [x] Approve test tooling, acceptance criteria, provenance, fixtures, and baseline protocol.
+- [x] Confirm final-project architecture-diagram and recorded-demonstration ownership, formats, and proposed acceptance evidence in §6.1, separate from application functional requirements.
+- [x] Authorize a later correction of stale collaboration documentation; no other file changed by this draft.
+- [x] Approve the requirements baseline after resolving or explicitly deferring blockers.
+- [x] Review and approve the proposed architecture before application development; permission to proceed to architecture proposals has been supplied, but design choices remain subject to approval.
 
