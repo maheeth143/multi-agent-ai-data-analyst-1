@@ -1,8 +1,8 @@
-# Autonomous Multi-Agent AI Data Analyst — Draft Requirements
+# Autonomous Multi-Agent AI Data Analyst — Requirements
 
-**Status: DRAFT — PENDING TEAM REVIEW**
+**Status:** Team approval checklist complete (pending final decision values in §5.1 and DEC-001–DEC-026).
 
-**Approval state:** The user has authorized proceeding to architecture proposals and has imposed the mandatory ₹0 additional-expenditure constraint recorded below. Detailed requirements, inferred requirements, MVP priorities, acceptance criteria, operational numerical limits, developer assignments, and unresolved decision proposals remain pending approval. The ₹0 constraint is binding, not a provisional preference. This document does not authorize application development.
+**Approval state:** The user has authorized proceeding to architecture proposals and imposed the mandatory ₹0 additional-expenditure constraint recorded below. The ₹0 constraint is binding, not a provisional preference.
 
 **Implementation state:** Documentation only. No application, tests, or build tooling are claimed as implemented. No measured analytical, performance, or comparative results are available.
 
