@@ -1,8 +1,8 @@
-# Autonomous Multi-Agent Data Analytics System — Draft Architecture
+# Autonomous Multi-Agent Data Analytics System — Approved Architecture Baseline
 
-*APPROVED — TEAM REVIEW COMPLETE (2026-12-22)*
+*APPROVED — TEAM REVIEW COMPLETE; ADRs FINALIZED (2026-12-22)*
 
-This document proposes the architecture for the Autonomous Multi-Agent AI Data Analyst. It records design recommendations, alternatives, integration boundaries, and unresolved decisions. It does not authorize application implementation or approve any ADR selection.
+This document records the team-approved architecture baseline and finalized ADR set for the Autonomous Multi-Agent AI Data Analyst. It preserves implementation guidance, decision rationale, integration boundaries, and technical details that still require implementation-level validation. Approval of this document does not by itself claim that application code, runtime tests, or deployment validation have been completed.
 
 ## 1. Document status and authority
 
@@ -25,7 +25,7 @@ The project owner authorized creation of this draft and subsequent corrections V
 | Unresolved decision | Selection, operational value, contract detail, or authority not established by recorded evidence |
 | Proposed deferral | Suggested sequencing or exclusion requiring approval; not removal of a specification obligation |
 
-D1's AI and Agent Orchestration responsibility is established by the project owner. Detailed D1 deliverables and D2/D3 allocations are proposals. All ADRs in Section 24 are **PROPOSED — PENDING TEAM APPROVAL**.
+D1's AI and Agent Orchestration responsibility is established by the project owner. The team has confirmed the three-developer project baseline, with D2 and D3 responsibilities to be implemented through the agreed handoffs. All 26 ADRs in Section 24 are **APPROVED — TEAM DECISIONS FINALIZED (2026-12-22)**, based on the project owner's explicit confirmation.
 
 ### 1.2 Requirements approval governance issue — GOV-001
 
@@ -37,7 +37,7 @@ The project owner reports that team requirements approval has occurred. The evid
 
 These are observations of previously retrieved records, not proof that approval outside those records did not occur. The owner's report and repository approval record are not reconciled. Requirements approval is therefore **reported by the owner; supporting scope/evidence requires confirmation**. No approvers, approval dates, accepted DEC options, or team consent are inferred.
 
-Resolution: obtain a GitHub-accessible approval reference or a confirmed record identifying the requirements version, scope, conditions, accepted/deferred items, and actual approvers/date. Record individual DEC/ADR outcomes separately. This draft does not modify REQUIREMENTS.md or retroactively fabricate approvals. Governance reconciliation and architecture approval remain implementation gates.
+Resolution: keep requirements-governance evidence separate from the approved architecture baseline and finalized ADR set. The requirements document's own approval state and any requirements-level acceptance conditions must be reconciled in REQUIREMENTS.md through a separately reviewed change; this architecture correction does not retroactively change that file or infer additional requirements approvals. GOV-001 is therefore a requirements-documentation follow-up, not evidence that the architecture baseline or ADRs remain unapproved.
 
 ### 1.3 Binding constraints and unresolved assumptions
 
@@ -288,7 +288,7 @@ Compare two pending options:
 - **Separate persisted profiling work item (recommended):** dataset-scoped identity/lifecycle, available before an objective exists, and no misleading analytical report/audit phases. Trade-off: define a small additional lifecycle and shared work-claim adapter.
 - **Shared analysis-job lifecycle with a profiling job kind:** reuses job admission/history, but requires type-specific phases and can confuse profiling completion with analysis/report success. It still must not invoke the Manager or require an objective for initial profiling.
 
-Recommendation remains **PROPOSED — PENDING TEAM APPROVAL**, under ADR-005/008/018/019/021. Use shared claim, attempt, error, resource-policy and transition-history primitives rather than duplicating their implementation. Separate profiling records are a conceptual design, not approved database tables.
+The shared profiling-workflow approach is covered by the finalized ADR decisions. Its concrete database schema and implementation details remain subject to the approved contracts and technical validation; do not treat this paragraph as authorization to invent unapproved schema fields.
 
 Candidate profiling lifecycle: pending -> claimed -> running -> completed, with running -> retry_wait -> pending only for classified recoverable errors, and explicit failed/rejected/interrupted outcomes. Exact enums require contract approval. Persist dataset/version, requested operation/policy, deadline, ownership token, attempt identities, errors, profile/evidence references and timing. Bind completion to the current original content identity and expected profiling request; reject duplicate or stale attempt promotion.
 
@@ -850,11 +850,11 @@ Classification/regression are first proposed ML integration priorities, while cl
 
 ## 24. Architecture decision records
 
-Each ADR preserves its corresponding DEC identifier and lists related FR/NFR requirements. All statuses are- *Status:* APPROVED (2026-12-22). No accepted-by/date/evidence values are supplied because no individual selection approval is established. Owner authorization to draft and preserve recommendations is not team ratification. Trade-offs describe options, not permission to violate binding constraints.
+Each ADR preserves its corresponding DEC identifier and lists related FR/NFR requirements. The project owner has confirmed that the team finalized all 26 ADRs on 2026-12-22; the individual status lines below record that finalized state. The approval baseline and approvers are recorded in the document history above and PR #7. The recommendation and options text is retained as decision rationale; implementation must follow the team's finalized decisions and must not treat unselected alternatives as approved. Trade-offs do not permit violation of binding constraints.
 
 ### ADR-001 — MVP capability baseline
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-001; FR-007–034; NFR-001, NFR-006, NFR-014; Spec §§2–7, 14–17.
 - **Problem:** Broad vision lacks an approved first complete delivery envelope.
 - **Options/trade-offs:** A: narrow complete dynamic lifecycle—early integration proof but limited breadth. B: broad specialists first—richer operations but delayed audit/integration evidence. C: fixed pipeline first—simple baseline but does not satisfy dynamic orchestration.
@@ -865,7 +865,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-002 — Workload-balanced ownership
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-002; FR-004–005, FR-013–019, FR-021, FR-028–033; NFR-006–007.
 - **Problem:** Platform-only allocation overloads D2 and leaves specialist/review ownership unclear.
 - **Options/trade-offs:** A: strict layers—clear boundaries, uneven work. B: specialist ownership—distributed domain work, infrastructure duplication. C: hybrid—stable interfaces and workload balance, more coordination.
@@ -876,7 +876,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-003 — Local access and runner deployment
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-003; FR-028–029; NFR-002–003, NFR-008, NFR-013.
 - **Problem:** Local prototype does not define user exposure or job execution ownership.
 - **Options/trade-offs:** A: API-owned execution—fewer processes, coupled lifecycle. B: trusted local application plus separate runner—clearer failures/long jobs, extra supervision. C: multi-user distributed service—broader use, authentication/capacity scope.
@@ -887,7 +887,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-004 — Outbound data and confidentiality
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL; confidentiality prohibition is binding, not optional.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22); confidentiality prohibition remains binding, not optional.
 - **Traceability:** DEC-004; FR-026–027; NFR-003–004, NFR-012.
 - **Problem:** LLM context must be useful without external disclosure of confidential datasets.
 - **Options/trade-offs:** A: approved non-confidential minimized summaries—less exposure, limited context. B: sanitized non-confidential samples—richer context, harder assurance. C: raw data—more context, greater exposure; confidential transmission is unavailable under the current instruction.
@@ -898,7 +898,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-005 — Dataset contract
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-005; FR-001–004; NFR-003, NFR-008, NFR-011, NFR-013.
 - **Problem:** CSV/Excel variants, parsing and supported workload are unspecified.
 - **Options/trade-offs:** A: narrow documented support—predictable fixtures, some rejections. B: broad automatic parsing—convenience, ambiguity and more dependencies/failure modes.
@@ -909,7 +909,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-006 — Controlled analytics and cleaning
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-006; FR-005, FR-013–017, FR-020, FR-033; NFR-003, NFR-005, NFR-011.
 - **Problem:** Cleaning and analytical autonomy must not silently change meaning or create unsafe execution.
 - **Options/trade-offs:** A: disclosed allowlist—auditable, narrower coverage. B: interactive consequential-change approval—user control, more interruptions. C: unrestricted transformations—flexible, unacceptable meaning/security risk.
@@ -920,7 +920,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-007 — Provisional Docker worker lifecycle
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL AND HARDWARE FEASIBILITY.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22); hardware feasibility validation remains an implementation gate.
 - **Traceability:** DEC-007; FR-012, FR-033; NFR-001–003, NFR-008, NFR-011–012.
 - **Problem:** Docker is specified, but lifecycle, host compatibility and permissions are not.
 - **Options/trade-offs:** A: per-job container—lower repeated startup, residual state/cleanup complexity. B: per-attempt container—fresh boundaries and traceability, startup/resource overhead. C: reusable pool—efficient, more contamination/cleanup controls.
@@ -931,7 +931,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-008 — Versioned envelopes and lifecycle
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-008; FR-019, FR-025, FR-028; NFR-002, NFR-007, NFR-009.
 - **Problem:** Required output fields lack exact type/version/error/transition contracts.
 - **Options/trade-offs:** A: common envelope plus typed payloads—consistent, compatibility discipline. B: independent schemas—flexible, inconsistent integration. C: free-form messages—quick, weak validation.
@@ -942,7 +942,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-009 — Reference state and analytical dependencies
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-009; FR-006, FR-009–012, FR-019, FR-030; NFR-007–010.
 - **Problem:** Shared-state content, authority and concurrent mutation can undermine task correctness.
 - **Options/trade-offs:** A: minimal references plus coordinator—consistent, retrieval overhead. B: duplicated rich results—convenient, growth/staleness. Neither permits large datasets in workflow state.
@@ -953,7 +953,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-010 — Dynamic planning and routing policy
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-010; FR-007, FR-009–010, FR-016; NFR-003, NFR-005, NFR-007.
 - **Problem:** LLM flexibility alone cannot enforce safety or task suitability.
 - **Options/trade-offs:** A: LLM-only—adaptive, hard to bound. B: rules-only—predictable, narrow language coverage. C: validated LLM proposals—adaptive and enforceable, validator effort.
@@ -964,7 +964,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-011 — Attempts, plan revisions and invalidation
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-011; FR-006, FR-009, FR-022, FR-024; NFR-002, NFR-009–010.
 - **Problem:** Repeated work must remain bounded, schedulable and auditable.
 - **Options/trade-offs:** A: immutable acyclic revisions plus attempts—traceable, bookkeeping. B: mutable cyclic analytical graph—direct loops, difficult invalidation/termination.
@@ -975,7 +975,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-012 — Classified recovery
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-012; FR-024–027, FR-033; NFR-002, NFR-011–012.
 - **Problem:** Uniform retries waste quota and cannot repair permanent failures.
 - **Options/trade-offs:** A: retry uniformly—simple, repeated bad work. B: classify with allowed actions—targeted, policy effort.
@@ -986,7 +986,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-013 — Hierarchical budgets and centralized quota
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL; ₹0 monetary constraint is binding.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22); ₹0 monetary constraint remains binding.
 - **Traceability:** DEC-013; FR-012, FR-024–027; NFR-001, NFR-008, NFR-011–012.
 - **Problem:** Independent attempts/replans/jobs can exceed resources or shared free quota.
 - **Options/trade-offs:** A: per-task limits—simple, aggregate overruns. B: job/task limits plus global provider/worker admission—bounded totals, reservation coordination.
@@ -997,7 +997,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-014 — Audit authority and publication gates
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-014; FR-020–023, FR-031; NFR-005, NFR-009–010.
 - **Problem:** Analytical acceptance, Manager authorization and report prose verification overlap.
 - **Options/trade-offs:** A: final-only audit—fewer checks, late errors. B: analytical plus assembled-report checks—broader coverage, extra work. C: human every job—oversight, reduced autonomy and new interaction scope.
@@ -1008,7 +1008,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-015 — Initial ML priorities and retained full scope
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-015; FR-016–017, FR-020–021, FR-034; NFR-005, NFR-010–011; Spec §3 ML Specialist and §5 segmentation example.
 - **Problem:** ML breadth must match workload while preserving specification-required classification, regression and clustering.
 - **Options/trade-offs:** A: one type first—small, greater deferral. B: prioritize controlled classification/regression initially and schedule clustering explicitly—practical supervised core, clustering delivery still owed. C: all three initially—full type coverage, larger validation load. D: broad automated search—breadth, excessive resource/leakage complexity.
@@ -1019,7 +1019,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-016 — Essential objective ambiguity
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-016; FR-007–008, FR-025; NFR-005, NFR-013.
 - **Problem:** Missing target/meaning can cause correct calculations for the wrong question.
 - **Options/trade-offs:** A: interactive clarification—resolves intent, extra state/UI. B: actionable stop—safe/simple, resubmission. C: silent assumptions—continuous, unsupported meaning.
@@ -1030,7 +1030,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-017 — Mock default and eligible live provider
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL; mock routine use and zero-cost restrictions are binding.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22); mock routine use and zero-cost restrictions remain binding.
 - **Traceability:** DEC-017; FR-026–027; NFR-004, NFR-012, NFR-014.
 - **Problem:** Exact live provider/model, privacy, eligibility and accounting are unverified.
 - **Options/trade-offs:** A: eligible free-tier cloud API—allowed planned integration, quota/privacy restrictions. B: local model—locality, resource/operations burden and changed scope. C: paid API—potential breadth but prohibited under current instruction, not an available selection.
@@ -1041,7 +1041,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-018 — Linked metadata and immutable artifacts
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-018; FR-003, FR-006, FR-020, FR-029–030; NFR-002, NFR-009–010.
 - **Problem:** Audits must refer to exact evidence despite retries, failures and file/database split storage.
 - **Options/trade-offs:** A: immutable linked outputs/manifests—traceable, registration/reconciliation work. B: overwrite latest—simple, loses attempt/audit history.
@@ -1052,7 +1052,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-019 — Interruption versus durable resume
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-019; FR-025, FR-029; NFR-002, NFR-009.
 - **Problem:** Persisted history alone cannot safely resume in-flight workers or provider side effects.
 - **Options/trade-offs:** A: explicit interruption/new run—smaller scope, repeated work. B: durable checkpoint/resume—saves work, complex reconciliation/idempotency.
@@ -1063,7 +1063,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-020 — Retention, deletion and caching
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-020; FR-029–030, FR-035; NFR-003–004, NFR-009, NFR-012.
 - **Problem:** Retained datasets/logs and response reuse can expose data or reuse stale results.
 - **Options/trade-offs:** A: explicit retention/deletion, no initial response cache—simpler privacy, repeated calls. B: controlled cache—quota savings, invalidation/privacy burden. C: indefinite retention—easy debugging, unbounded exposure/storage.
@@ -1074,7 +1074,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-021 — Job outcomes, duplicates and partial delivery
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-021; FR-023, FR-025, FR-028, FR-032; NFR-002, NFR-013.
 - **Problem:** Duplicate submissions and optional/cancelled work can make completion/report eligibility ambiguous.
 - **Options/trade-offs:** A: full approved reports or explicit unsuccessful outcome—clear gates, limited control. B: cancellation/qualified partial reports—useful for long jobs, cleanup/acceptance complexity. Duplicate handling: idempotent admission adds bookkeeping; unrestricted retries can duplicate work/quota.
@@ -1085,7 +1085,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-022 — SQLite transition history, incremental polling and SSE
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-022; FR-028–029; NFR-009, NFR-013.
 - **Problem:** Separate runner/API processes need reliable progress transfer without a broker; clients can disconnect, restart or duplicate events.
 - **Options/trade-offs:** A: SQLite-backed persisted transition history plus incremental polling/SSE and snapshot reconciliation—reuses required local persistence and recovers API downtime, but needs bounded indexed polling/retention. B: local IPC sockets/pipes with reconciliation—lower notification latency, endpoint/security/restart complexity. C: other local messaging—potential richer delivery, additional dependencies/operations. A durable complete-replay event subsystem offers stronger history delivery but increases scope; an in-memory bus alone cannot bridge restarts/processes reliably.
@@ -1096,7 +1096,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-023 — Proposed initial HTML export
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-023; FR-015, FR-023, FR-031–032; NFR-005, NFR-013; Spec §14 Phase 8 and §17.
 - **Problem:** Downloadable report is required but exact format is not specified.
 - **Options/trade-offs:** A: self-contained HTML—fits web delivery, limited print fidelity. B: PDF—stable sharing, pagination/rendering QA. C: DOCX—editable, added document tooling. D: multiple initially—choice, multiplied verification.
@@ -1107,7 +1107,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-024 — Tests, acceptance and fair baselines
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-024; FR-019–025, FR-033–034; NFR-001–005, NFR-010, NFR-012–014.
 - **Problem:** Tooling, fixture truth, thresholds and comparison protocol are unapproved.
 - **Options/trade-offs:** A: manual demos only—low setup, weak repeatability. B: layered automated contracts/calculations/integration plus manual checks—meaningful evidence, harness effort. C: broad UI automation first—flow coverage, slower core feedback.
@@ -1118,7 +1118,7 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-025 — Reproducibility and provenance depth
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-025; FR-006, FR-020, FR-029, FR-034; NFR-004, NFR-009–010.
 - **Problem:** Final outputs alone cannot explain or repeat calculations or decisions.
 - **Options/trade-offs:** A: input/operation/environment/configuration identities, seeds and evidence—useful, metadata work. B: complete raw prompts/responses—richer debug, privacy/storage risk. C: outputs only—small, weak auditability.
@@ -1129,14 +1129,14 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 
 ### ADR-026 — Shared documentation and governance corrections
 
-- **Status:** PROPOSED — PENDING TEAM APPROVAL.
+- **Status:** APPROVED — TEAM DECISION FINALIZED (2026-12-22).
 - **Traceability:** DEC-026; FR-028, FR-034; NFR-006, NFR-014; Spec §§14–16; AGENTS.md collaboration rules.
 - **Problem:** Stale two-person wording, escaped Markdown, phase ambiguity and GOV-001 impede reliable three-developer handoffs.
 - **Options/trade-offs:** A: reviewed GitHub-accessible corrections/decisions—shared truth, review effort. B: chat-only clarification—quick, unavailable/stale for others.
 - **Recommended selection:** A in a later authorized documentation change. Record actual approval evidence/version/conditions; distinguish governance Phase 3 from implementation milestones.
 - **Technical justification:** Codex is optional; every developer must access architecture, decisions, interfaces, diagrams and handoffs through repository/GitHub records.
 - **Developer impact:** All review roster/ownership, approval reconciliation, final diagram/demo ownership and actual implemented commands/status.
-- **Blocking scope/open items:** Reliable parallel handoffs; no need to modify other documents now. GOV-001 and architecture approval separately block implementation. Current authorization covers draft corrections to ARCHITECTURE.md only, not team ratification or implementation. Mermaid parser/render verification remains an explicit documentation check.
+- **Blocking scope/open items:** Reliable parallel handoffs; no need to modify other documents now. GOV-001 remains a separate requirements-documentation follow-up. The architecture baseline and ADR set are recorded as approved/finalized; implementation must still satisfy the technical, contract, safety, and validation gates listed in this section. Mermaid parser/render verification remains an explicit documentation check.
 
 ## 25. Technical risks, implementation blockers and readiness
 
@@ -1151,35 +1151,35 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 | Docker isolation assumed rather than verified | Host feasibility tests, explicit restrictions, timeout kill and cleanup evidence |
 | Uneven developer workload/integration drift | D3 chart implementation ownership, estimates, named contract reviewers and fixtures |
 | Local hardware/free-tier availability insufficient | Narrow approved workloads, fail admission/terminate gracefully; never buy fallback capacity |
-| Governance ambiguity | Resolve GOV-001 and record each accepted/deferred ADR separately |
+| Governance ambiguity | Keep GOV-001 requirements-documentation follow-up separate from the finalized architecture baseline and ADR decisions |
 | Legitimate waits treated as deadlock or endless polling | Distinct wait classes, Scheduler-owned bounded wake-ups, Supervisor deadline/exhaustion decisions |
 | API restart interrupts healthy work or stale runner duplicates it | Persisted liveness/fencing; ownership-based reconciliation, no automatic resume and unresolved-cleanup admission block |
 | Progress lost between processes or profiling dispatch duplicated | Transactional SQLite history/incremental polling, idempotent profiling requests and runner-only execution |
 
 Critical implementation blockers:
 
-- Reconcile reported requirements approval with repository evidence and confirm approved baseline/scope.
-- Obtain team architecture approval; no ADR is approved by this draft.
+- Reconcile the requirements document's own approval record separately; this does not reopen the approved architecture baseline or finalized ADR set.
+- Use the approved architecture baseline and finalized ADR decisions as the implementation reference; resolve the remaining technical, operational, safety, and validation details below before relying on them in a working runtime.
 - Confirm MVP/support matrix, retained clustering delivery, named ownership and reviewers.
-- Approve dataset/operation/ML contracts, separate profiling work-item recommendation, readiness, versioned envelopes, wait statuses, acceptance thresholds, revisions and transitive result/approval invalidation.
-- Approve all operational numerical limits, reservations, recovery and exhaustion policy.
-- Validate/approve Docker lifecycle and enforcement on existing hardware at ₹0.
-- Approve persistence/schema/consistency, liveness/fencing/clock policy, retention, interruption-versus-API-restart behavior, uncertain launch cleanup, duplicates and optional-task semantics.
-- Approve audit authority/coverage, report manifest/publication and HTML format.
-- Approve SQLite-history polling/SSE protocol and bounds, test tooling, fixtures, tolerances and fair evaluation protocol.
+- Specify and validate the dataset/operation/ML contracts, profiling-work-item schema, readiness rules, versioned envelopes, wait statuses, acceptance thresholds, revisions and transitive result/approval invalidation in accordance with the finalized ADRs.
+- Set and document the still-unresolved operational numerical limits, reservations, recovery and exhaustion policy without changing the approved ADR decisions.
+- Validate the approved Docker lifecycle and enforcement on existing hardware at ₹0.
+- Specify and test persistence/schema/consistency, liveness/fencing/clock policy, retention, interruption-versus-API-restart behavior, uncertain launch cleanup, duplicates and optional-task semantics.
+- Specify and test audit authority/coverage, report manifest/publication and the approved HTML format.
+- Specify and test SQLite-history polling/SSE protocol and bounds, test tooling, fixtures, tolerances and fair evaluation protocol.
 - For live calls only: select/verify exact eligible provider/model, privacy/payload policy, quota and usage accounting. Confidential transmission remains prohibited regardless of provider choice.
 
-Outstanding documentation validation: execute Mermaid parser/render checks for all eight diagrams in an approved available environment (Section 21.1). This remains unverified, not a fabricated pass or an application runtime test. V-01–V-05 corrections are proposals included with owner authorization; final team selections and all operational numerical limits remain unresolved.
+Outstanding documentation validation: execute Mermaid parser/render checks for all eight diagrams in an approved available environment (Section 21.1). This remains unverified, not a fabricated pass or an application runtime test. The ADR selections are finalized; operational numerical values, implementation contracts, environment feasibility, and acceptance evidence remain to be completed.
 
 Proposed deferrals requiring confirmation: public/multi-user deployment; durable resume; cross-job memory; response caching; interactive clarification; cancellation/partial final reports; additional report formats; richer UI graph views. Clustering is retained required scope with proposed later sequencing, not erased. No safety/audit/evidence requirement may be deferred to enable unsafe real execution.
 
-Architecture readiness: coherent draft ready for team review, not implementation-ready. D1 readiness: clear responsibility boundary and dependency-ordered mock-based path after approval; current authorization stops at this draft. D2/D3 deliverable acceptance and live/isolation properties require their own integration evidence.
+Architecture readiness: the architecture baseline and 26 ADR decisions are approved/finalized. The document is ready to guide implementation planning; runtime implementation readiness still depends on completing the technical, operational, safety, and validation work listed above. D1, D2, and D3 deliverables require integration evidence, and live-provider/Docker-isolation properties must not be claimed without verification.
 
-Next action: review this draft, resolve or explicitly defer blocking items, and record actual accepted options/conditions/approvers/date through team-accessible evidence. Wait for project-owner review before any further file changes or implementation.
+Next action: use this approved baseline for implementation planning, maintain traceable D1/D2/D3 handoffs, and record implementation/test evidence as work is completed. Requirements-documentation reconciliation remains a separate governance follow-up.
 
 ## 26. Requirements traceability
 
-The mappings below establish design coverage, not implementation, tests, requirement approval, or ADR approval. Requirements retain their original classifications in REQUIREMENTS.md. FR-006 and FR-008 are inferred; FR-025 is inferred plus explicit AGENTS.md constraint. Detailed acceptance criteria/targets remain pending confirmation. Subsequent user constraints override weaker free-first flexibility without editing PROJECT_SPEC.md.
+The mappings below establish design coverage, not implementation, tests, or requirements-document approval. The architecture baseline and ADR decisions are approved; this traceability table does not claim that the mapped functionality has been implemented or tested. Requirements retain their original classifications in REQUIREMENTS.md. FR-006 and FR-008 are inferred; FR-025 is inferred plus explicit AGENTS.md constraint. Detailed acceptance criteria/targets remain pending confirmation. Subsequent user constraints override weaker free-first flexibility without editing PROJECT_SPEC.md.
 
 ### 26.1 Functional requirements
 
@@ -1271,4 +1271,4 @@ These explain framework/runtime behavior used in the proposal; they do not appro
 - [SQLite WAL](https://www.sqlite.org/wal.html): concurrency and single-writer constraints.
 - [Docker resource constraints](https://docs.docker.com/engine/containers/resource_constraints/): explicit CPU/memory enforcement rather than assumed container limits.
 
-**End state: DRAFT — PENDING TEAM REVIEW. No application implementation or ADR approval is claimed.**
+**End state: APPROVED ARCHITECTURE BASELINE; ALL 26 ADRs FINALIZED (2026-12-22). Application implementation and runtime/deployment validation remain separate work and must be evidenced as completed.**
