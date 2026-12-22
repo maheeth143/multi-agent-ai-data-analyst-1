@@ -1151,35 +1151,35 @@ Each ADR preserves its corresponding DEC identifier and lists related FR/NFR req
 | Docker isolation assumed rather than verified | Host feasibility tests, explicit restrictions, timeout kill and cleanup evidence |
 | Uneven developer workload/integration drift | D3 chart implementation ownership, estimates, named contract reviewers and fixtures |
 | Local hardware/free-tier availability insufficient | Narrow approved workloads, fail admission/terminate gracefully; never buy fallback capacity |
-| Governance ambiguity | Resolve GOV-001 and record each accepted/deferred ADR separately |
+| Governance ambiguity | Keep GOV-001 requirements-documentation follow-up separate from the finalized architecture baseline and ADR decisions |
 | Legitimate waits treated as deadlock or endless polling | Distinct wait classes, Scheduler-owned bounded wake-ups, Supervisor deadline/exhaustion decisions |
 | API restart interrupts healthy work or stale runner duplicates it | Persisted liveness/fencing; ownership-based reconciliation, no automatic resume and unresolved-cleanup admission block |
 | Progress lost between processes or profiling dispatch duplicated | Transactional SQLite history/incremental polling, idempotent profiling requests and runner-only execution |
 
 Critical implementation blockers:
 
-- Reconcile reported requirements approval with repository evidence and confirm approved baseline/scope.
-- Architecture baseline and ADR approval are recorded as complete; proceed only against the finalized decisions and after resolving the remaining implementation blockers listed here.
+- Reconcile the requirements document's own approval record separately; this does not reopen the approved architecture baseline or finalized ADR set.
+- Use the approved architecture baseline and finalized ADR decisions as the implementation reference; resolve the remaining technical, operational, safety, and validation details below before relying on them in a working runtime.
 - Confirm MVP/support matrix, retained clustering delivery, named ownership and reviewers.
-- Approve dataset/operation/ML contracts, separate profiling work-item recommendation, readiness, versioned envelopes, wait statuses, acceptance thresholds, revisions and transitive result/approval invalidation.
-- Approve all operational numerical limits, reservations, recovery and exhaustion policy.
-- Validate/approve Docker lifecycle and enforcement on existing hardware at ₹0.
-- Approve persistence/schema/consistency, liveness/fencing/clock policy, retention, interruption-versus-API-restart behavior, uncertain launch cleanup, duplicates and optional-task semantics.
-- Approve audit authority/coverage, report manifest/publication and HTML format.
-- Approve SQLite-history polling/SSE protocol and bounds, test tooling, fixtures, tolerances and fair evaluation protocol.
+- Specify and validate the dataset/operation/ML contracts, profiling-work-item schema, readiness rules, versioned envelopes, wait statuses, acceptance thresholds, revisions and transitive result/approval invalidation in accordance with the finalized ADRs.
+- Set and document the still-unresolved operational numerical limits, reservations, recovery and exhaustion policy without changing the approved ADR decisions.
+- Validate the approved Docker lifecycle and enforcement on existing hardware at ₹0.
+- Specify and test persistence/schema/consistency, liveness/fencing/clock policy, retention, interruption-versus-API-restart behavior, uncertain launch cleanup, duplicates and optional-task semantics.
+- Specify and test audit authority/coverage, report manifest/publication and the approved HTML format.
+- Specify and test SQLite-history polling/SSE protocol and bounds, test tooling, fixtures, tolerances and fair evaluation protocol.
 - For live calls only: select/verify exact eligible provider/model, privacy/payload policy, quota and usage accounting. Confidential transmission remains prohibited regardless of provider choice.
 
-Outstanding documentation validation: execute Mermaid parser/render checks for all eight diagrams in an approved available environment (Section 21.1). This remains unverified, not a fabricated pass or an application runtime test. V-01–V-05 corrections are proposals included with owner authorization; final team selections and all operational numerical limits remain unresolved.
+Outstanding documentation validation: execute Mermaid parser/render checks for all eight diagrams in an approved available environment (Section 21.1). This remains unverified, not a fabricated pass or an application runtime test. The ADR selections are finalized; operational numerical values, implementation contracts, environment feasibility, and acceptance evidence remain to be completed.
 
 Proposed deferrals requiring confirmation: public/multi-user deployment; durable resume; cross-job memory; response caching; interactive clarification; cancellation/partial final reports; additional report formats; richer UI graph views. Clustering is retained required scope with proposed later sequencing, not erased. No safety/audit/evidence requirement may be deferred to enable unsafe real execution.
 
-Architecture readiness: coherent draft ready for team review, not implementation-ready. D1 readiness: clear responsibility boundary and dependency-ordered mock-based path after approval; current authorization stops at this draft. D2/D3 deliverable acceptance and live/isolation properties require their own integration evidence.
+Architecture readiness: the architecture baseline and 26 ADR decisions are approved/finalized. The document is ready to guide implementation planning; runtime implementation readiness still depends on completing the technical, operational, safety, and validation work listed above. D1, D2, and D3 deliverables require integration evidence, and live-provider/Docker-isolation properties must not be claimed without verification.
 
-Next action: review this draft, resolve or explicitly defer blocking items, and record actual accepted options/conditions/approvers/date through team-accessible evidence. Wait for project-owner review before any further file changes or implementation.
+Next action: use this approved baseline for implementation planning, maintain traceable D1/D2/D3 handoffs, and record implementation/test evidence as work is completed. Requirements-documentation reconciliation remains a separate governance follow-up.
 
 ## 26. Requirements traceability
 
-The mappings below establish design coverage, not implementation, tests, requirement approval, or ADR approval. Requirements retain their original classifications in REQUIREMENTS.md. FR-006 and FR-008 are inferred; FR-025 is inferred plus explicit AGENTS.md constraint. Detailed acceptance criteria/targets remain pending confirmation. Subsequent user constraints override weaker free-first flexibility without editing PROJECT_SPEC.md.
+The mappings below establish design coverage, not implementation, tests, or requirements-document approval. The architecture baseline and ADR decisions are approved; this traceability table does not claim that the mapped functionality has been implemented or tested. Requirements retain their original classifications in REQUIREMENTS.md. FR-006 and FR-008 are inferred; FR-025 is inferred plus explicit AGENTS.md constraint. Detailed acceptance criteria/targets remain pending confirmation. Subsequent user constraints override weaker free-first flexibility without editing PROJECT_SPEC.md.
 
 ### 26.1 Functional requirements
 
