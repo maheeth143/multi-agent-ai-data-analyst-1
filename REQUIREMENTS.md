@@ -10,14 +10,14 @@
 
 - [PROJECT_SPEC.md](PROJECT_SPEC.md) is the primary source of truth. Section references such as “Spec §4” refer to its numbered sections.
 - [AGENTS.md](AGENTS.md) supplies repository constraints, approval gates, collaboration rules, and supplemental requirements.
-- [README.md](README.md) provides orientation; [CONTRIBUTING.md](CONTRIBUTING.md) provides collaboration guidance, with known stale two-developer wording.
-- This draft records requirements and decision questions. It does not define database tables, endpoint shapes, Pydantic classes, LangGraph topology, deployment configuration, or detailed implementation design.
+- [README.md](README.md) provides orientation; [CONTRIBUTING.md](CONTRIBUTING.md) provides collaboration guidance (note: still contains stale two-developer wording to be updated separately).
+- This document records requirements and decision questions. It does not define database tables, endpoint shapes, Pydantic classes, LangGraph topology, deployment configuration, or detailed implementation design.
 - **E — Explicit:** directly required by PROJECT_SPEC.md. **I — Inferred:** supports explicit behavior but is not directly specified and needs approval. **P — Proposed:** recommended scope, policy, criterion, or ownership. **A — AGENTS constraint:** supplemental repository requirement. **U — User constraint:** explicit subsequent user instruction; the mandatory zero-additional-cost instruction dated 2026-12-08 takes precedence over the specification's weaker free-first preference.
 - Every acceptance criterion, priority, ownership assignment, and selected decision option below is a **proposal**, even where the underlying requirement is explicit.
 - **M/S/C:** proposed Must/Should/Could priority for the first demonstrable MVP. A deferred explicit requirement remains part of the full project unless the team approves a specification change.
 - **D1:** Developer 1, whose AI/orchestration scope is supplied by the user. **D2\*/D3\*:** proposed allocations, not approved assignments. “Shared” denotes work requiring coordinated interfaces, not undefined ownership.
 - Dependencies in the functional catalog are capability prerequisites, not an instruction to execute every specialist in a fixed sequence.
-- DEC options remain **PROPOSED — PENDING TEAM APPROVAL**, except that mandatory user constraints cannot be treated as optional alternatives. In particular, DEC-017 must obey the binding ₹0 expenditure and paid-service restrictions; exact provider selection remains unresolved.
+- DEC options remain **PROPOSED — PENDING FINAL VALUE SELECTION**, except that mandatory user constraints cannot be treated as optional alternatives. In particular, DEC-017 must obey the binding ₹0 expenditure and paid-service restrictions; exact provider selection remains unresolved.
 
 ## 2. Project overview and problem statement
 
