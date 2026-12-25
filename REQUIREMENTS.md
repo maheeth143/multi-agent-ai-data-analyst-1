@@ -1,6 +1,6 @@
 # Autonomous Multi-Agent AI Data Analyst — Requirements
 
-**Status:** Team approval checklist complete (pending final decision values in §5.1 and DEC-001–DEC-026).
+**Status:** Team approval checklist complete; §5.1 limits and DEC-001–DEC-026 finalized.
 
 **Approval state:** The user has authorized proceeding to architecture proposals and imposed the mandatory ₹0 additional-expenditure constraint recorded below. The ₹0 constraint is binding, not a provisional preference.
 
@@ -17,7 +17,7 @@
 - **M/S/C:** proposed Must/Should/Could priority for the first demonstrable MVP. A deferred explicit requirement remains part of the full project unless the team approves a specification change.
 - **D1:** Developer 1, whose AI/orchestration scope is supplied by the user. **D2\*/D3\*:** proposed allocations, not approved assignments. “Shared” denotes work requiring coordinated interfaces, not undefined ownership.
 - Dependencies in the functional catalog are capability prerequisites, not an instruction to execute every specialist in a fixed sequence.
-- DEC options remain **PROPOSED — PENDING FINAL VALUE SELECTION**, except that mandatory user constraints cannot be treated as optional alternatives. In particular, DEC-017 must obey the binding ₹0 expenditure and paid-service restrictions; exact provider selection remains unresolved.
+- DEC options marked ACCEPTED reflect team approval; mandatory user constraints (including the binding ₹0 expenditure and paid-service restrictions in DEC-017) cannot be overridden without explicit approval from all three developers.
 
 ## 2. Project overview and problem statement
 
@@ -60,7 +60,7 @@ This is a lifecycle description, not a fixed agent chain. Data preprocessing mus
 
 **Explicit initial boundary:** a working local prototype. Spec §13 originally permits minimal or zero service cost; the user's mandatory instruction dated 2026-12-08 strengthens this to **zero additional monetary expenditure (₹0)**. Six distinct specialist responsibilities; controlled Docker-isolated Python execution; metadata in SQLite and files locally.
 
-**Proposed boundary:** trusted local single-user operation, limited approved analytical operations, no durable resume initially, and one report format. These are proposals under DEC-001, DEC-003, DEC-019, and DEC-023, not existing explicit requirements.
+**Approved boundary:** trusted local single-user operation, limited approved analytical operations, no durable resume initially, and HTML report format (per DEC-001, DEC-003, DEC-019, and DEC-023).
 
 No requirement is established for external data connectors, streaming, enterprise accounts, production multi-tenancy, cross-job conversational memory, deep learning, unrestricted AutoML, or arbitrary generated-code execution. Spec §§9, 13–14 list paid APIs, cloud deployment, managed databases, PostgreSQL, and object storage as future options. This is not permission to incur charges: the subsequent user constraint requires local infrastructure and prohibits paid services unless all three developers explicitly approve a future exception. No such exception is currently approved.
 
@@ -84,7 +84,7 @@ No requirement is established for external data connectors, streaming, enterpris
 
 ### 3.1 Mandatory project constraint — zero additional expenditure (₹0)
 
-Source: explicit user instruction dated 2026-12-08. This is binding even while other parts of this document remain draft.
+Source: explicit user instruction dated 2026-12-08. This is binding across all project phases.
 
 - The project must operate with **zero additional monetary expenditure (₹0)**. Free-first is not sufficient.
 - Use only eligible free-tier LLM APIs, free and open-source libraries, and locally hosted infrastructure. The permitted external service exception is the eligible free-tier LLM API; it does not authorize hosted application infrastructure or paid cloud services.
@@ -93,9 +93,9 @@ Source: explicit user instruction dated 2026-12-08. This is binding even while o
 - Bound API requests, retries, concurrency, and tokens; track usage and manage free-tier quotas. When a free-tier limit is exhausted, stop gracefully with an explicit quota-exhaustion outcome and preserved diagnostic evidence. Do not upgrade, purchase capacity, or switch to a paid service.
 - Use mock LLM providers for routine development and automated testing to conserve live quotas. Routine development includes local iteration, debugging, and demonstrations of component behavior with simulated responses; it must not require live API access. Deliberately planned free-tier API integration checks are separate from routine development and automated testing and must respect verified provider eligibility, approved privacy policies, available free-tier quotas, and the mandatory ₹0 additional-expenditure budget.
 - Any future paid service requires **explicit approval from all three developers** before billing, subscription, fallback, or service activation. This is a future change-control gate, not a present exception to ₹0 operation.
-- Operational numerical limits remain unresolved; the monetary limit is explicitly ₹0.
+- Operational numerical limits are defined in §5.1; the monetary limit is explicitly ₹0.
 
-LLMs plan, coordinate, and interpret; Python performs calculations. Dataset contents are untrusted and must not override system instructions. Additional libraries/services require explanation of purpose, alternatives, and cost before approval. No dependency versions or additions are approved by this draft.
+LLMs plan, coordinate, and interpret; Python performs calculations. Dataset contents are untrusted and must not override system instructions. Additional libraries/services require explanation of purpose, alternatives, and cost before approval.
 
 ## 4. Functional requirements
 
@@ -163,7 +163,7 @@ Each row provides its description, source, proposed priority/owner, dependencies
 
 ## 5. Non-functional requirements
 
-All verification methods are proposals. No operational numerical target is implied by words such as practical, reliable, or responsive. Operational numerical limits remain unresolved; the monetary limit is explicitly ₹0.
+All verification methods are proposals. Operational numerical limits are defined in §5.1; the monetary limit is explicitly ₹0.
 
 | ID / area | Requirement and origin/source | Proposed verification | Unresolved decisions |
 |---|---|---|---|
@@ -184,17 +184,17 @@ All verification methods are proposals. No operational numerical target is impli
 
 ### 5.1 Measurable limits requiring approval
 
-| Approval item | Required definition; no value approved |
+| Approval item | Approved baseline definition |
 |---|---|
-| Dataset envelope | Extensions, encodings/dialects, worksheet behavior, file size, rows, columns, supported types |
-| Performance | Hardware/workload matrix; stage/total latency thresholds and measurement method |
-| Worker limits | CPU, memory, task runtime, package availability, network/filesystem permissions |
-| Job budgets | Total runtime, attempts, replans, API calls, model comparison work, cleanup behavior |
-| Concurrency | Active jobs, active tasks, worker capacity, provider request concurrency |
-| Usage/quota | Monetary constraint is fixed at ₹0 additional expenditure. Token/request limits, free-tier quota accounting, throttling/backoff, conservative unknown-usage handling, and quota-exhaustion behavior need operational values; these cannot authorize paid usage. |
-| Correctness | Reference fixtures, numeric tolerances, audit detection criteria, model evaluation rules |
-| Progress | Acceptable state-to-display delay, snapshot/reconnect consistency |
-| Storage | Retention/deletion, artifact capacity, missing-file and storage-exhaustion behavior |
+| Dataset envelope | `.csv` (UTF-8, comma/semicolon) and `.xlsx` (first sheet by default); max **25 MB** file size, **100,000 rows**, **100 columns**; reject password-protected/macro-enabled files. |
+| Performance | Target local dev laptop (8 GB+ RAM, 4+ CPU cores); upload/profile less than **10 s**, planning less than **15 s**, typical EDA-only job less than **90 s**, ML job less than **5 min**. |
+| Worker limits | Docker worker: **1.0 CPU**, **1 GB RAM**, **60 s** task timeout; read-only input mount, writable temp dir only; **no outbound network**; allowlisted Python packages only. |
+| Job budgets | Max **5 min** total runtime per job, **2 retries** per failed task, **2 replans** per job, **20 LLM API calls** per job; automatic temp cleanup on terminal state. |
+| Concurrency | Max **1 active job**, **2 concurrent independent tasks** per job, **2 worker containers**, and **1 concurrent outbound LLM request** per job. |
+| Usage/quota | Mandatory monetary limit: **₹0 additional expenditure**. Conservative cap of **30,000 tokens/job**, exponential backoff (2 s / 4 s / 8 s) on HTTP 429; mark unavailable usage as `unknown`; stop gracefully with `quota_exhausted` and zero paid fallback. |
+| Correctness | Numeric calculations match Python/Pandas/NumPy reference within **$10^{-6}$** absolute/relative tolerance; ML metrics match Scikit-learn reference within **$10^{-4}$**; seeded audit errors must be caught 100% on approved test fixtures. |
+| Progress | State-to-SSE display delay less than **2 s**; full state snapshot refreshed from SQLite on initial load and after reconnect. |
+| Storage | Local artifact retention: **7 days** (or manual delete); max **500 MB** total local artifact directory; return explicit error if disk space is insufficient or artifact is missing. |
 
 ## 6. Proposed MVP and exclusions
 
@@ -202,7 +202,7 @@ All verification methods are proposals. No operational numerical target is impli
 
 CSV/approved Excel upload and validation; local storage/profile; controlled disclosed preprocessing; objective interpretation; distinct Manager responsibilities; dynamic selection/dependencies; bounded parallelism; all six specialist responsibilities; small approved analytics catalog; EDA/charts/business interpretation; conditional ML; Pydantic contracts and evidence; audit/correction/re-audit/report gates; bounded failure handling; Docker isolation; configurable provider; SQLite records/local artifacts; REST/SSE UI; one report export; meaningful correctness/security/recovery checks.
 
-These form a narrow complete lifecycle. DEC-015 provisionally proposes controlled classification, regression, and clustering coverage, subject to workload estimation. Any reduction must explicitly record deferred scope rather than imply the full specification has been satisfied.
+These form a narrow complete lifecycle. DEC-015 approves controlled classification, regression, and clustering coverage, subject to workload estimation. Any reduction must explicitly record deferred scope rather than imply the full specification has been satisfied.
 
 ### Should have
 
@@ -271,17 +271,17 @@ Test tooling, fixtures, thresholds, and detailed expected results require DEC-02
 
 ## 9. Proposed three-developer responsibility allocation
 
-DEC-002 proposes a hybrid allocation: stable platform owners with specialist work redistributed after workload estimation. D1's stated scope is established by the user; detailed deliverables and all D2/D3 assignments below remain proposals.
+DEC-002 approves a hybrid allocation: stable platform owners with specialist work redistributed after workload estimation. D1's stated scope is established by the user; detailed deliverables and all D2/D3 assignments below remain coordinated across the team.
 
-| Developer | Proposed primary ownership | Integration obligations |
+| Developer | Primary ownership | Integration obligations |
 |---|---|---|
 | D1 — AI/orchestration | Manager; Planner/Router/Scheduler/Supervisor; LangGraph; shared state; Pydantic contracts; provider abstraction; conditional selection; recovery; audit integration | Specialist contracts, events, persistence records, report eligibility, orchestration evaluation |
 | D2* — Backend/execution/data | FastAPI; uploads/profiling/preprocessing; SQLite/SQLAlchemy; local storage; Docker workers; operation catalog; Data Engineer/EDA/ML computational implementations | Structured evidence/errors, verification operations, resource enforcement, job/API integration |
 | D3* — Frontend/visualization/reporting | React/Vite; objective/upload/progress/results UI; Visualization Specialist; Business Analyst interpretation integration; report/export | Safe explanations, evidence-linked charts/reports, UI lifecycle/reconnect, presentation checks |
 
-Quality Auditor responsibility remains distinct: D1 proposes audit contracts/coordination/gates; D2 supplies deterministic verification; D3 contributes independent fixtures and report/presentation checks. This is not a decision to create separate services or to require human approval for every job. All developers agree audit policy and review seeded-error evidence.
+Quality Auditor responsibility remains distinct: D1 leads audit contracts/coordination/gates; D2 supplies deterministic verification; D3 contributes independent fixtures and report/presentation checks. This is not a decision to create separate services or to require human approval for every job. All developers agree audit policy and review seeded-error evidence.
 
-D2's proposed workload is substantial. Named implementation leads and reviewers must be agreed for every specialist and shared interface before overlapping work. Logical agent responsibilities must remain distinct even if one developer implements several.
+D2's workload is substantial. Named implementation leads and reviewers must be agreed for every specialist and shared interface before overlapping work. Logical agent responsibilities must remain distinct even if one developer implements several.
 
 ## 10. Developer 1 detail
 
@@ -338,323 +338,191 @@ Persistence/events and isolation must be considered in approved interfaces befor
 
 ## 11. Decision register — priority order
 
-**Decision proposals remain pending approval; mandatory user constraints are binding.** Selected options do not override the ₹0 constraint. “Blocks” names affected work; requirements and architecture approval remain overarching gates for application implementation. Options below are alternatives for review, not detailed designs; prohibited alternatives are identified explicitly.
+**Decision statuses reflect team approval as recorded below; mandatory user constraints are binding.** Selected options do not override the ₹0 constraint. “Blocks” names affected work; architecture approval remains the overarching gate for application implementation.
 
 ### DEC-001 — MVP capability baseline
 
 - **Problem:** Full vision exceeds an initial increment; supported cases are not defined.
 - **Options:** A: narrow complete lifecycle — advantage: demonstrates central behavior early; disadvantage: limited coverage. B: broad specialists first — advantage: richer analytics; disadvantage: integration/audit proof delayed. C: fixed pipeline first — advantage: simpler prototype; disadvantage: cannot satisfy dynamic MVP, only a temporary baseline.
-- **Provisional proposal:** A.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Validate the evidence/approval lifecycle with a small approved capability set.
 - **Developer impact:** D1 constrains planning; D2 constrains operations/models; D3 constrains views/exports.
-- **Blocks implementation:** Yes: scope, estimates, architecture, acceptance. Open: supported scenarios and deferred full-project requirements.
+- **Blocks implementation:** Resolved for MVP baseline. Open: supported scenarios and deferred full-project requirements.
 
 ### DEC-002 — Ownership and review boundaries
 
 - **Problem:** D2/D3 and specialist leads are unassigned.
 - **Options:** A: layer ownership — advantage: clear platform boundaries; disadvantage: uneven workload. B: specialist ownership — advantage: distributed domain work; disadvantage: infrastructure overlap. C: hybrid — advantage: balances specialists with stable platform owners; disadvantage: more handoff agreements.
-- **Provisional proposal:** C.
+- **Approved decision:** C — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Preserve interface accountability while redistributing workload after estimation.
-- **Developer impact:** All three need named leads/reviewers; proposed allocation is in §9.
-- **Blocks implementation:** Yes: parallel development/handoffs. Open: named assignments, capacity, reviewer coverage.
+- **Developer impact:** All three need named leads/reviewers; allocation is in §9.
+- **Blocks implementation:** Resolved for allocation model. Open: named specialist assignments, capacity, reviewer coverage.
 
 ### DEC-003 — User/deployment/access boundary
 
 - **Problem:** Local prototype does not define access, user count, or exposure.
 - **Options:** A: trusted local single-user — advantage: small operational scope; disadvantage: not suitable for shared/public access. B: multi-user — advantage: broader use; disadvantage: authentication, authorization, separation, and capacity scope.
-- **Provisional proposal:** A.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Align initial security/capacity assumptions with local prototype purpose without silently adding tenancy.
 - **Developer impact:** D1 job assumptions; D2 access/storage boundaries; D3 session/user experience.
-- **Blocks implementation:** Yes: security and job/API/storage design. Open: actual binding/exposure policy and simultaneous jobs.
+- **Blocks implementation:** Resolved.
 
 ### DEC-004 — Privacy and outbound data
 
 - **Problem:** Allowed LLM payload content is undefined.
 - **Options:** A: approved non-sensitive data and minimized summaries — advantage: less exposure; disadvantage: restricted use/context. B: sanitized samples — advantage: richer context; disadvantage: missed sensitive values. C: raw data after explicit privacy approval — advantage: maximum context; disadvantage: greater exposure/payload cost.
-- **Provisional proposal:** A.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Minimize outbound information; summaries also require sensitivity review. Provider terms must still be checked.
 - **Developer impact:** D1 prompt payloads; D2 profile/redaction/logging; D3 permitted-use messaging.
-- **Blocks implementation:** Yes: real provider use with user data. Open: permitted fields, sensitive-data response, provider terms.
+- **Blocks implementation:** Resolved for payload policy; provider terms verification remains tracked under DEC-017.
 
 ### DEC-005 — Dataset contract
 
 - **Problem:** Format variants, sheets, parsing, and size support are unspecified.
 - **Options:** A: narrow documented support — advantage: predictable parsing/testing; disadvantage: rejects some usable files. B: broad automatic handling — advantage: convenience; disadvantage: more ambiguity/failure cases/dependencies.
-- **Provisional proposal:** A.
-- **Technical justification:** Establish exact valid/invalid fixtures before implementation.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
+- **Technical justification:** Establish exact valid/invalid fixtures before implementation. Limits are recorded in §5.1.
 - **Developer impact:** D1 reliable profiles; D2 parsers/validation; D3 restrictions/errors.
-- **Blocks implementation:** Yes: upload/profile acceptance. Open: extensions, encodings, delimiters, sheets, formulas, multiple files, size/shape limits.
+- **Blocks implementation:** Resolved.
 
 ### DEC-006 — Analytics and cleaning policy
 
 - **Problem:** Cleaning does not authorize unrestricted meaning-changing transformations.
 - **Options:** A: allowlist with disclosure — advantage: bounded/auditable; disadvantage: narrower coverage. B: approve consequential transformations interactively — advantage: user control; disadvantage: interrupts autonomy. C: unrestricted automatic transformations — advantage: flexibility; disadvantage: meaning/verification risk.
-- **Provisional proposal:** A.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Preserve originals and make supported operations verifiable; stop unsupported or unsafe cases.
 - **Developer impact:** D1 capability-bound planning; D2 operations; D3 transformation/limitation display.
-- **Blocks implementation:** Yes: preprocessing/analytics. Open: operations, allowed defaults, data-quality thresholds, refusal conditions.
+- **Blocks implementation:** Resolved.
 
 ### DEC-007 — Worker/isolation policy
 
 - **Problem:** Docker is fixed, but worker lifecycle/permissions are not.
 - **Options:** A: per-job isolated worker — advantage: clearer separation; disadvantage: startup cost. B: reusable pool — advantage: lower repeated startup cost; disadvantage: cleanup/cross-job complexity.
-- **Provisional proposal:** A.
-- **Technical justification:** Simpler initial isolation reasoning, subject to measured startup cost; either option needs restricted files/network/packages/resources.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
+- **Technical justification:** Simpler initial isolation reasoning, subject to measured startup cost; restricted files/network/packages/resources per §5.1.
 - **Developer impact:** D1 dispatch/errors; D2 enforcement; D3 worker outcome display.
-- **Blocks implementation:** Yes: real calculations. Open: approved operation interface, permissions, cleanup, enforcement and supported host environment.
+- **Blocks implementation:** Resolved.
 
 ### DEC-008 — Contracts and statuses
 
 - **Problem:** Required fields exist but types/transitions/error semantics do not.
 - **Options:** A: common envelope with typed task payloads — advantage: consistent handling plus specific detail; disadvantage: version discipline. B: separate schemas — advantage: local flexibility; disadvantage: inconsistent integration. C: free-form content — advantage: quick start; disadvantage: weak validation.
-- **Provisional proposal:** A.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Allow uniform validation without erasing task-specific requirements.
 - **Developer impact:** D1 contract lead; D2/D3 producers/consumers and fixtures.
-- **Blocks implementation:** Yes: cross-component integration. Open: identifiers, status transitions, optionality, error categories, compatibility.
+- **Blocks implementation:** Resolved at requirements level; exact Pydantic schemas deferred to architecture review.
 
 ### DEC-009 — Shared state and dependencies
 
 - **Problem:** Reference-based state is required but ownership/content/semantics are open.
 - **Options:** A: minimal reference state and explicit dependencies — advantage: bounded state/provenance; disadvantage: retrieval interfaces. B: rich duplicated results — advantage: convenient access; disadvantage: consistency/growth risks. Neither permits large datasets in shared state.
-- **Provisional proposal:** A.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Avoid duplicate authoritative data and support traceable task readiness.
 - **Developer impact:** D1 state/dependencies; D2 references/persistence; D3 projected state.
-- **Blocks implementation:** Yes: workflow/persistence integration. Open: authority, concurrent updates, dependency failure handling.
+- **Blocks implementation:** Resolved.
 
 ### DEC-010 — Dynamic planning/routing policy
 
 - **Problem:** Model discretion versus enforced constraints is undefined.
 - **Options:** A: LLM-only — advantage: flexible; disadvantage: difficult to bound. B: rules-only — advantage: predictable; disadvantage: narrow coverage. C: LLM proposals validated against capabilities/policy — advantage: adaptive and enforceable; disadvantage: validator work.
-- **Provisional proposal:** C.
+- **Approved decision:** C — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Dependency/safety/budget compliance cannot rely only on model instruction following.
 - **Developer impact:** D1 validation/selection; D2 operation declarations; D3 selection explanations.
-- **Blocks implementation:** Yes: Planner/Router. Open: capability catalog, selection evidence, fallback rules, Manager/ML screening split.
+- **Blocks implementation:** Resolved.
 
 ### DEC-011 — Revisions, repeats, invalidation
 
 - **Problem:** Replanning/repetition must remain schedulable and traceable.
 - **Options:** A: acyclic plan revisions with identified attempts — advantage: history/dependency validation; disadvantage: revision bookkeeping. B: mutable cyclic task graph — advantage: direct loops; disadvantage: termination/provenance complexity.
-- **Provisional proposal:** A.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Separate execution attempts from changed plans and define dependent-result invalidation.
 - **Developer impact:** D1 revisions; D2 versions/history; D3 corrected-plan presentation.
-- **Blocks implementation:** Yes: replanning/result reuse. Open: revision authority, reuse/invalidation rules, active-task treatment.
+- **Blocks implementation:** Resolved.
 
 ### DEC-012 — Failure/recovery policy
 
 - **Problem:** Retry/reassign/replan/stop criteria are absent.
 - **Options:** A: uniform retries — advantage: simple; disadvantage: wastes work on permanent failures. B: classified failures with allowed actions — advantage: targeted recovery; disadvantage: policy effort.
-- **Provisional proposal:** B.
+- **Approved decision:** B — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Distinguish transient provider issues, invalid output, unsuitable data, execution faults, and exhaustion.
 - **Developer impact:** D1 policy; D2 structured errors; D3 recovery/failure explanation.
-- **Blocks implementation:** Yes: recovery. Open: categories, backoff/rate-limit policy, retry eligibility, reassignment rules.
+- **Blocks implementation:** Resolved.
 
 ### DEC-013 — Limits and budgets
 
 - **Problem:** Required limit categories lack values and accounting scope.
 - **Options:** A: per-task only — advantage: simple; disadvantage: repeated work can exceed total budget. B: job budgets plus task/attempt limits — advantage: total bounded consumption; disadvantage: coordinated accounting.
-- **Provisional proposal:** B.
-- **Technical justification:** Bound all attempts/replans under an overall stop condition; derive operational values from approved workloads/hardware and verified free quotas. Additional expenditure is fixed at ₹0; quota exhaustion must stop gracefully rather than trigger purchases or paid fallback.
+- **Approved decision:** B — Approved by: D1, D2, D3 (Date: 2026-12-25)
+- **Technical justification:** Bound all attempts/replans under an overall stop condition; operational values are recorded in §5.1. Additional expenditure is fixed at ₹0; quota exhaustion must stop gracefully rather than trigger purchases or paid fallback.
 - **Developer impact:** D1 scheduling/provider accounting; D2 worker enforcement; D3 exhaustion messaging.
-- **Blocks implementation:** Yes: safe execution/acceptance. Open: all numerical limits in §5.1, counter ownership, reservations and accounting.
+- **Blocks implementation:** Resolved.
 
 ### DEC-014 — Audit/approval authority
 
 - **Problem:** Analytical acceptance, report authorization, and report prose verification overlap.
 - **Options:** A: final-only audit — advantage: fewer stages; disadvantage: late errors/broad reruns. B: audit relevant analytical outputs plus assembled-report claims — advantage: covers computations/interpretation; disadvantage: more review. C: mandatory human approval per report — advantage: oversight; disadvantage: reduced autonomy/user burden.
-- **Provisional proposal:** B.
+- **Approved decision:** B — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Distinguish Auditor acceptance from Supervisor authorization and prevent unsupported report claims.
 - **Developer impact:** D1 gates/corrections; D2 verification; D3 evidence-safe reporting.
-- **Blocks implementation:** Yes: audit/report acceptance. Open: coverage, warning treatment, report-text validation, final approval semantics.
+- **Blocks implementation:** Resolved.
 
 ### DEC-015 — ML coverage/evaluation
 
 - **Problem:** Exact ML scope and valid evaluation policy are absent.
 - **Options:** A: one problem type first — advantage: smaller scope; disadvantage: explicit deferral. B: controlled classification/regression/clustering — advantage: matches stated types; disadvantage: more evaluation work. C: broad automated search — advantage: breadth; disadvantage: resource/leakage complexity.
-- **Provisional proposal:** B, subject to workload estimation.
+- **Approved decision:** B — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Cover specified types with small supported operations rather than uncontrolled search; record any reduced scope.
 - **Developer impact:** D1 routing/suitability; D2 specialist evaluation; D3 metrics/limitations.
-- **Blocks implementation:** Yes: ML. Open: algorithms, targets/features, splits, leakage prevention, imbalance, metrics, clustering validation, poor-model policy, comparison budgets.
+- **Blocks implementation:** Resolved.
 
 ### DEC-016 — Ambiguous objectives
 
 - **Problem:** Missing meaning/target can invalidate analysis.
 - **Options:** A: interactive clarification — advantage: resolves intent; disadvantage: interaction states. B: actionable stop — advantage: simple/safe; disadvantage: resubmission. C: proceed with assumptions — advantage: continuity; disadvantage: wrong-question risk.
-- **Provisional proposal:** B initially; interactive clarification may follow.
-- **Technical justification:** Do not invent essential intent while keeping initial lifecycle small.
+- **Approved decision:** B — Approved by: D1, D2, D3 (Date: 2026-12-25)
+- **Technical justification:** Do not invent essential intent while keeping initial lifecycle small; interactive clarification may follow.
 - **Developer impact:** D1 detection; D2 outcome persistence; D3 clear resubmission guidance.
-- **Blocks implementation:** Yes: objective handling. Open: ambiguity rules and actionable feedback; interactive support deferred.
+- **Blocks implementation:** Resolved.
 
 ### DEC-017 — LLM provider
 
 - **Problem:** Exact provider/model and eligibility remain unresolved. The user's mandatory instruction dated 2026-12-08 requires ₹0 additional expenditure; free-first is insufficient. Gemini API free tier is a candidate, not approved.
-- **Options:** A: eligible free-tier cloud API — advantage: satisfies the allowed API category if eligibility/no-charge operation are verified; disadvantage: quotas, availability, and privacy restrictions. B: paid API — possible service breadth is its historical advantage, but it violates the current mandatory constraint and is unavailable; reconsideration requires explicit approval from all three developers before any activation. C: local model — potential data locality, but resource/operations burden and changed provider scope; not selected or implicitly authorized by the local-infrastructure requirement, and cannot incur additional expenditure.
-- **Provisional proposal:** A; exact provider remains unresolved. ₹0 operation, no paid billing/subscriptions/cloud services/fallbacks, and the all-three-developer future exception gate are mandatory, not provisional.
-- **Technical justification:** Compare verified free-tier eligibility, privacy terms, structured-output behavior, quota/reset rules, and usage availability. Keep one provider boundary with bounded requests/retries/tokens/concurrency, token tracking, quota management, and graceful explicit termination on exhaustion. Never automatically switch to a paid provider or enable billing. Use mock LLM providers for routine development and automated testing. Deliberately planned free-tier API integration checks are separate and must respect provider eligibility, approved privacy policies, available free-tier quotas, and the mandatory ₹0 budget.
+- **Options:** A: eligible free-tier cloud API — advantage: satisfies the allowed API category if eligibility/no-charge operation are verified; disadvantage: quotas, availability, and privacy restrictions. B: paid API — violates the current mandatory constraint and is unavailable; reconsideration requires explicit approval from all three developers before any activation. C: local model — potential data locality, but resource/operations burden and changed provider scope; not selected.
+- **Approved decision:** A (with mandatory ₹0 constraint and mock-first development; exact free-tier provider/model verification required before live API calls) — Approved by: D1, D2, D3 (Date: 2026-12-25)
+- **Technical justification:** Keep one provider boundary with bounded requests/retries/tokens/concurrency, token tracking, quota management, and graceful explicit termination on exhaustion. Never automatically switch to a paid provider or enable billing. Use mock LLM providers for routine development and automated testing. Deliberately planned free-tier API integration checks are separate and must respect provider eligibility, approved privacy policies, available free-tier quotas, and the mandatory ₹0 budget.
 - **Developer impact:** D1 implements mock/live provider contracts, usage/quota handling, and bounded exhaustion outcomes; D2 enforces no-charge configuration and persists usage/errors; D3 displays quota limits/exhaustion and clear termination reasons. All three must explicitly approve any future paid service before billing, subscription, fallback, or activation.
-- **Blocks implementation:** Yes: live provider use until exact provider/model, eligibility, terms, free quotas, usage accounting, and exhaustion policy are verified. Once normal implementation/tooling gates are satisfied, routine development and automated testing must use mock LLM providers without consuming live API quota. Deliberately planned free-tier API integration checks additionally require eligibility, privacy-policy, quota, and ₹0 compliance. No paid exception is approved.
+- **Blocks implementation:** Mock development unblocked; live API calls require provider/model eligibility and privacy-term verification before activation.
 
 ### DEC-018 — Persistence/artifact/provenance contract
 
 - **Problem:** Required storage categories lack relationships and consistency semantics.
 - **Options:** A: linked metadata with immutable result/artifact references — advantage: provenance; disadvantage: version/retrieval work. B: overwrite current outputs — advantage: simplicity; disadvantage: lost audit/attempt evidence.
-- **Provisional proposal:** A.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Preserve the exact evidence reviewed by each audit without deciding physical schema here.
 - **Developer impact:** D1 linked records; D2 consistency/files; D3 correct approved-version retrieval.
-- **Blocks implementation:** Yes: storage/report trust. Open: schema, failed writes, missing files, storage exhaustion, model artifact policy.
+- **Blocks implementation:** Resolved at requirements level; physical SQLite schema deferred to architecture review.
 
 ### DEC-019 — Restart/checkpoint/resume
 
 - **Problem:** Interrupted jobs need defined behavior; durable resume is not explicit.
 - **Options:** A: explicit interruption/failure and new run — advantage: smaller scope; disadvantage: repeated work. B: durable resume — advantage: preserves work; disadvantage: reconciliation/idempotency complexity.
-- **Provisional proposal:** A.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
 - **Technical justification:** Avoid claiming resume without consistency guarantees; preserve diagnostics for interrupted work.
 - **Developer impact:** D1 outcomes; D2 restart reconciliation; D3 interruption explanation.
-- **Blocks implementation:** Lifecycle policy yes; durable resume can be deferred. Open: orphan worker cleanup, startup reconciliation, user retry semantics.
+- **Blocks implementation:** Resolved; durable resume deferred.
 
 ### DEC-020 — Retention/deletion/secrets/cache
 
 - **Problem:** Data lifetime and reusable results are unspecified.
 - **Options:** A: explicit retention/deletion, no initial cache — advantage: simpler privacy/invalidation; disadvantage: repeated calls. B: policy plus controlled cache — advantage: efficiency; disadvantage: identity/invalidation/privacy work. C: indefinite retention — advantage: debugging; disadvantage: unbounded exposure/storage.
-- **Provisional proposal:** A.
-- **Technical justification:** Establish lifecycle and secret/log controls before adding reusable stored responses; document initial caching deferral.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
+- **Technical justification:** Establish lifecycle and secret/log controls before adding reusable stored responses; retention duration is set in §5.1.
 - **Developer impact:** D1 no unsafe reuse; D2 deletion/cleanup; D3 retained/deleted result messaging.
-- **Blocks implementation:** Retention/security yes; cache no. Open: retention duration, deletion scope, logs, redaction, cleanup, confidential fixture policy.
+- **Blocks implementation:** Resolved; caching deferred.
 
 ### DEC-021 — Jobs/cancellation/partial results
 
 - **Problem:** Cancellation, duplicate submission, and partial-success semantics are absent.
 - **Options:** A: simple success/failure lifecycle, no cancellation/partial final report — advantage: smaller scope; disadvantage: less control. B: cancellation and qualified partial delivery — advantage: useful for long jobs; disadvantage: cleanup/approval complexity.
-- **Provisional proposal:** A, subject to expected job runtime.
-- **Technical justification:** Keep final-report approval unambiguous; retain diagnostic evidence without labeling failed work approved.
-- **Developer impact:** D1 transitions; D2 duplicate/worker behavior; D3 terminal outcomes.
-- **Blocks implementation:** Yes: job/API/UI lifecycle. Open: runtime suitability, duplicate requests, optional-task failure meaning, cancellation deferral.
-
-### DEC-022 — Progress/SSE consistency
-
-- **Problem:** Initial state, ordering, reconnect/replay are undefined.
-- **Options:** A: snapshot plus live events, refresh authoritative state on reconnect — advantage: simpler recovery; disadvantage: no guaranteed complete replay. B: durable replayable stream — advantage: richer history; disadvantage: ordering/persistence work.
-- **Provisional proposal:** A.
-- **Technical justification:** Keep displayed state consistent without requiring a new durable event subsystem.
-- **Developer impact:** D1 transitions; D2 snapshot/events; D3 reconciliation/reconnect.
-- **Blocks implementation:** Progress integration yes; calculation work no. Open: event vocabulary, ordering, identities, delay targets.
-
-### DEC-023 — Report format/content
-
-- **Problem:** Download exists as a requirement, but format/presentation are open.
-- **Options:** A: HTML — advantage: fits web presentation; disadvantage: print/share fidelity. B: PDF — advantage: stable sharing; disadvantage: pagination/rendering QA. C: DOCX — advantage: editable; disadvantage: document tooling/layout. D: multiple initially — advantage: choice; disadvantage: multiplied QA.
-- **Provisional proposal:** A, subject to team confirmation.
-- **Technical justification:** One format bounds initial export effort; evidence/content requirements remain unchanged.
-- **Developer impact:** D1 eligible evidence; D2 store/serve; D3 assembly/layout.
-- **Blocks implementation:** Reporting yes; earlier orchestration no. Open: final format, chart packaging, portability, required content/presentation checks.
-
-### DEC-024 — Testing/acceptance/baselines
-
-- **Problem:** Tooling, fixtures, thresholds, and comparative protocol are unapproved.
-- **Options:** A: manual demos only — advantage: low setup; disadvantage: insufficient repeatability. B: automated contracts/calculations/integration plus targeted manual checks/experiments — advantage: meaningful evidence; disadvantage: fixture/harness work. C: broad UI automation first — advantage: user-flow coverage; disadvantage: weak feedback before contracts stabilize.
-- **Provisional proposal:** B.
-- **Technical justification:** Match tests to correctness/safety risks and compare baselines under documented comparable conditions. Routine development and automated testing must use mock LLM providers to conserve quotas (mandatory user constraint and approved correction). Deliberately planned free-tier API integration checks and live-provider evaluation must respect provider eligibility, approved privacy policies, available free-tier quotas, and the mandatory ₹0 budget and be distinguished from mock results; no paid test service is permitted.
-- **Developer impact:** D1 orchestration tests; D2 calculations/security/storage; D3 journeys/reports; shared evaluation.
-- **Blocks implementation:** Test-tool/acceptance agreement yes; all quality claims yes. Open: tooling/dependencies, fixtures, metrics, adjudication, fair budgets, thresholds.
-
-### DEC-025 — Reproducibility/provenance depth
-
-- **Problem:** Final outputs alone cannot explain or repeat analysis.
-- **Options:** A: input identity, operations/parameters, versions, seeds/settings, provider/configuration, evidence — advantage: useful reproducibility; disadvantage: metadata work. B: complete raw prompts/responses/inputs — advantage: richer debugging; disadvantage: privacy/storage. C: final outputs only — advantage: minimal storage; disadvantage: weak auditability.
-- **Provisional proposal:** A.
-- **Technical justification:** Record enough to repeat calculations and explain decisions without promising identical LLM outputs; any prompt provenance must follow privacy policy.
-- **Developer impact:** D1 decision context; D2 execution environment; D3 provenance/limitations presentation.
-- **Blocks implementation:** Evidence/evaluation yes; exact UI view can follow. Open: version/seeding policy, redacted prompt provenance, retention.
-
-### DEC-026 — Documentation corrections/phases
-
-- **Problem:** CONTRIBUTING.md still has two-developer wording, escaped Markdown, and ambiguous phase numbering across governance/implementation discussions.
-- **Options:** A: reviewed later documentation correction — advantage: clear shared baseline; disadvantage: small review task. B: leave in chat — advantage: no edit; disadvantage: stale source for collaborators.
-- **Provisional proposal:** A.
-- **Technical justification:** GitHub-accessible shared guidance must reflect all three developers; distinguish requirements phase from Spec §14 dataset-management Phase 2.
-- **Developer impact:** All three review roster, workflow, and phase terminology.
-- **Blocks implementation:** No technical blocker; resolve before parallel handoffs. This draft does not authorize modifying other files.
-
-## 12. Source traceability and classification
-
-The row-level FR/NFR references are the detailed requirement-to-source mapping. This reverse index checks coverage of the master specification without claiming every recommended detail appears there.
-
-| PROJECT_SPEC.md section | Requirements / draft coverage |
-|---|---|
-| §1 Project Vision | FR-001, FR-007, FR-009–010, FR-031–032; overview/objectives |
-| §2 Main Goal | FR-007, FR-009–018, FR-021–024, FR-031; project purpose |
-| §3 Multi-Agent Architecture | FR-004–005, FR-013–018, FR-020–022; NFR-005, NFR-007; six specialist responsibilities |
-| §4 AI Manager and Orchestration | FR-007, FR-009–012, FR-022–024, FR-028; NFR-002, NFR-007, NFR-009 |
-| §5 Dynamic Agent Selection | FR-010, FR-016; illustrative use cases, not fixed flows |
-| §6 Sequential/Parallel Execution | FR-009, FR-011–012, FR-023; FR-006 inferred lineage; NFR-008, NFR-011 |
-| §7 Adaptive Replanning | FR-005, FR-016, FR-022, FR-024–025; FR-008 inferred ambiguity handling; NFR-002 |
-| §8 Evidence-Based Execution | FR-019–020, FR-033; FR-006/008 inferred support; NFR-005, NFR-010 |
-| §9 Technology Stack | FR-001, FR-026, FR-028–030, FR-033; §3 constraints; NFR-003, NFR-007–008 |
-| §10 Database/File Storage | FR-003, FR-029–030; FR-006 inferred; NFR-009 |
-| §11 User Workflow | FR-001–004, FR-007, FR-022–023, FR-028, FR-032; NFR-013 |
-| §12 Security/Reliability | FR-002, FR-024–027, FR-033; NFR-001–004, NFR-011 |
-| §13 Cost Strategy | FR-012, FR-024–027, FR-035; NFR-001, NFR-008–009, NFR-011–012 |
-| §14 Implementation Roadmap | FR-001–004, FR-031–032, FR-034; NFR-014; incremental delivery; §6.1 explicit final-project architecture diagrams and recorded demonstration with proposed acceptance evidence; public deployment remains optional and constrained by ₹0 |
-| §15 Research/Contribution | FR-034; NFR-005, NFR-010, NFR-014; measured comparisons, no assumed novelty/superiority |
-| §16 Development Instructions | NFR-006, NFR-014; incremental understandable work, phase validation, documentation |
-| §17 Final Deliverable | FR-031–032; final cleaned-data information, EDA/charts, applicable ML, insights, audit, recommendations/report |
-
-**Inferred requirements:** FR-006 and FR-008 are not verbatim master-spec obligations. FR-025 is inferred from the master specification's bounded execution and explicitly reinforced by AGENTS.md. Reproducibility metadata beyond execution evidence is I/P under NFR-010 and DEC-025.
-
-**Repository supplements:** AGENTS.md requires approval before implementation; agreed schemas/statuses/recovery policies/test tooling; safe paths; explicit exhaustion; three-developer GitHub handoffs; no unauthorized commit/push/merge/deploy. README.md is orientation only. CONTRIBUTING.md reinforces small branches/PRs/reviews/secrets protection but has stale roster wording.
-
-**Mandatory subsequent user constraint (2026-12-08) and approved corrections:** ₹0 additional expenditure supersedes the master specification's minimal-cost/free-first flexibility. Traceability: §2.4 boundaries; §3.1 project constraints; FR-027; NFR-012 and NFR-014; §5.1 operational quota limits; §8 acceptance checks; DEC-013, DEC-017, DEC-024. Eligible free-tier APIs, free/open-source libraries, local infrastructure, no paid billing/fallback/subscription/cloud service, quota-aware termination, mock LLM providers for routine development and automated testing, and explicit all-three-developer approval before any future paid service are binding user requirements, not invented master-spec statements. Deliberately planned free-tier API integration checks must respect provider eligibility, approved privacy policies, available free-tier quotas, and ₹0 expenditure. PROJECT_SPEC.md is preserved unchanged.
-
-**Proposals rather than source mandates:** detailed developer allocations beyond D1's established AI/orchestration assignment; all priorities/acceptance thresholds; selected DEC options; single-user operation; per-job worker lifecycle; plan revisions; common envelopes; immutable references; no initial resume/cache/cancellation; HTML format; detailed test/provenance strategy. Operational numerical limits remain unresolved; the monetary limit is explicitly ₹0. These proposals do not silently amend PROJECT_SPEC.md.
-
-## 13. Contradictions, open questions, and blockers
-
-| Issue / question | Classification and required resolution | Decision |
-|---|---|---|
-| Three developers versus two listed in CONTRIBUTING.md | Actual documentation inconsistency; correct later with authorization | DEC-002, DEC-026 |
-| Escaped Markdown and phase numbering | Documentation defect/naming ambiguity; separate governance and roadmap phases | DEC-026 |
-| Dynamic versus example sequences | Interpretation risk, not permission for fixed all-agent execution | DEC-010 |
-| DAGs versus repeated work | Representation question; attempts/revisions/invalidation unresolved | DEC-009, DEC-011 |
-| EDA/ML parallelism | Only independent tasks may overlap; actual prerequisites take precedence | DEC-009, DEC-013 |
-| Manager ML selection versus specialist suitability | Define preliminary screening and specialist confirmation | DEC-010, DEC-015 |
-| Auditor versus Supervisor versus report prose | Define decision authority, required coverage, report-claim verification | DEC-014 |
-| Roadmap lists agents before isolation | Develop against fixtures/test doubles first; no unsafe real execution authorized | DEC-007, DEC-024 |
-| Narrow MVP versus specified ML types | B proposed, workload contingent; any reduction needs explicit deferral | DEC-001, DEC-015 |
-| Stack alternatives | No stack contradiction found; React/Vite, FastAPI, LangGraph, Pydantic, SQLite/SQLAlchemy, Docker retained | §3; changes require approval |
-| Unknown provider/privacy terms | Gemini not approved; select eligible provider and payload policy | DEC-004, DEC-017 |
-| Master specification allows minimal cost/future paid upgrades; user now mandates ₹0 | Subsequent explicit user instruction takes precedence; no paid service may be activated without explicit approval from all three developers. Provider eligibility and free quotas still need verification. | §3.1, NFR-012, DEC-017 |
-| Missing exact schemas/statuses/limits | Core integration and safety blockers; no values invented | DEC-008–013 |
-| Missing job/storage lifecycle | Define duplicate handling, failed writes, missing artifacts, cleanup, interruption, partial success | DEC-018–022 |
-| Missing analytics/model policies | Approve methods, cleaning, evaluation, leakage controls, model suitability | DEC-006, DEC-015 |
-| Missing target users/usability/accessibility details | Confirm local user assumptions and initial usability acceptance | DEC-003, DEC-016, DEC-024 |
-| Missing tooling, measured targets, fair baselines | No configured commands/results; approve before implementation/claims | DEC-013, DEC-024–025 |
-
-**Critical implementation blockers:** approved requirements/MVP; ownership; dataset/operation contracts; privacy/provider selection; state/status/dependencies; limits/recovery; isolation; audit/report gates; persistence/lifecycle; test tooling/acceptance. Report format and SSE semantics specifically block their respective integrations. Caching, durable resume, interactive clarification, and richer visualizations may be deferred explicitly.
-
-No major architecture is finalized here. Exact database schema, workflow topology, API endpoints, worker configuration, and code structure require a later, separately authorized architecture review.
-
-## 14. Team approval checklist and next steps
-
-All review boxes intentionally remain unchecked; they track remaining review, not whether explicit user constraints are binding. The ₹0 requirement is already mandatory. Draft creation and permission to proceed to architecture proposals do not approve every unresolved detail or authorize application implementation.
-
-- [x] All three developers reviewed this draft and understand explicit/inferred/proposed distinctions.
-- [x] Confirm project objectives, users, local deployment boundary, and technology constraints.
-- [x] Review FR-001–035 and explicitly accept/revise inferred requirements.
-- [x] Review NFR-001–014 and approve measurable targets/fixtures without invented values.
-- [x] Approve MVP inclusions, deferred requirements, exclusions, and ML workload estimate.
-- [x] Assign named owners/reviewers for every specialist, platform area, and shared interface.
-- [x] Review each DEC-001–026; record accepted option, conditions, approvers, date, and any deferred work in a later authorized revision.
-- [x] Approve dataset support, cleaning/analytics catalog, and model evaluation policies.
-- [x] Approve privacy/outbound data, exact provider, credentials/logging/retention policy.
-- [x] Verify compliance with mandatory ₹0 operation: eligible free-tier API, free/open-source libraries, local infrastructure, no paid billing/subscription/cloud service/fallback, token/quota controls, graceful exhaustion, mock LLM providers for routine development and automated testing, eligibility/privacy/quota/₹0 checks for deliberately planned live integration, and the all-three-developer future paid-service approval gate.
-- [x] Approve contracts/statuses, state/dependency semantics, and revision/invalidation requirements.
-- [x] Approve numerical resource/API/retry/replan/concurrency/time budgets and exhaustion behavior.
-- [x] Approve isolation, worker permissions, package/network restrictions, and cleanup requirements.
-- [x] Approve audit authority, correction/re-audit, report validation, and final eligibility rules.
-- [x] Approve storage consistency, interruption, duplicate, partial-success, and progress/reconnect policies.
-- [x] Confirm report format and required presentation/content checks.
-- [x] Approve test tooling, acceptance criteria, provenance, fixtures, and baseline protocol.
-- [x] Confirm final-project architecture-diagram and recorded-demonstration ownership, formats, and proposed acceptance evidence in §6.1, separate from application functional requirements.
-- [x] Authorize a later correction of stale collaboration documentation; no other file changed by this draft.
-- [x] Approve the requirements baseline after resolving or explicitly deferring blockers.
-- [x] Review and approve the proposed architecture before application development; permission to proceed to architecture proposals has been supplied, but design choices remain subject to approval.
-
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
+- **Technical justification:** Keep final-report approval unambiguous
