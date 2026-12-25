@@ -525,4 +525,120 @@ Persistence/events and isolation must be considered in approved interfaces befor
 - **Problem:** Cancellation, duplicate submission, and partial-success semantics are absent.
 - **Options:** A: simple success/failure lifecycle, no cancellation/partial final report — advantage: smaller scope; disadvantage: less control. B: cancellation and qualified partial delivery — advantage: useful for long jobs; disadvantage: cleanup/approval complexity.
 - **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
-- **Technical justification:** Keep final-report approval unambiguous
+- **Technical justification:** Keep final-report approval unambiguous; retain diagnostic evidence without labeling failed work approved.
+- **Developer impact:** D1 transitions; D2 duplicate/worker behavior; D3 terminal outcomes.
+- **Blocks implementation:** Resolved.
+
+### DEC-022 — Progress/SSE consistency
+
+- **Problem:** Initial state, ordering, reconnect/replay are undefined.
+- **Options:** A: snapshot plus live events, refresh authoritative state on reconnect — advantage: simpler recovery; disadvantage: no guaranteed complete replay. B: durable replayable stream — advantage: richer history; disadvantage: ordering/persistence work.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
+- **Technical justification:** Keep displayed state consistent without requiring a new durable event subsystem.
+- **Developer impact:** D1 transitions; D2 snapshot/events; D3 reconciliation/reconnect.
+- **Blocks implementation:** Resolved.
+
+### DEC-023 — Report format/content
+
+- **Problem:** Download exists as a requirement, but format/presentation are open.
+- **Options:** A: HTML — advantage: fits web presentation; disadvantage: print/share fidelity. B: PDF — advantage: stable sharing; disadvantage: pagination/rendering QA. C: DOCX — advantage: editable; disadvantage: document tooling/layout. D: multiple initially — advantage: choice; disadvantage: multiplied QA.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
+- **Technical justification:** One format bounds initial export effort; evidence/content requirements remain unchanged.
+- **Developer impact:** D1 eligible evidence; D2 store/serve; D3 assembly/layout.
+- **Blocks implementation:** Resolved.
+
+### DEC-024 — Testing/acceptance/baselines
+
+- **Problem:** Tooling, fixtures, thresholds, and comparative protocol are unapproved.
+- **Options:** A: manual demos only — advantage: low setup; disadvantage: insufficient repeatability. B: automated contracts/calculations/integration plus targeted manual checks/experiments — advantage: meaningful evidence; disadvantage: fixture/harness work. C: broad UI automation first — advantage: user-flow coverage; disadvantage: weak feedback before contracts stabilize.
+- **Approved decision:** B — Approved by: D1, D2, D3 (Date: 2026-12-25)
+- **Technical justification:** Match tests to correctness/safety risks and compare baselines under documented comparable conditions. Routine development and automated testing must use mock LLM providers to conserve quotas.
+- **Developer impact:** D1 orchestration tests; D2 calculations/security/storage; D3 journeys/reports; shared evaluation.
+- **Blocks implementation:** Resolved.
+
+### DEC-025 — Reproducibility/provenance depth
+
+- **Problem:** Final outputs alone cannot explain or repeat analysis.
+- **Options:** A: input identity, operations/parameters, versions, seeds/settings, provider/configuration, evidence — advantage: useful reproducibility; disadvantage: metadata work. B: complete raw prompts/responses/inputs — advantage: richer debugging; disadvantage: privacy/storage. C: final outputs only — advantage: minimal storage; disadvantage: weak auditability.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
+- **Technical justification:** Record enough to repeat calculations and explain decisions without promising identical LLM outputs; any prompt provenance must follow privacy policy.
+- **Developer impact:** D1 decision context; D2 execution environment; D3 provenance/limitations presentation.
+- **Blocks implementation:** Resolved.
+
+### DEC-026 — Documentation corrections/phases
+
+- **Problem:** CONTRIBUTING.md still has two-developer wording, escaped Markdown, and ambiguous phase numbering across governance/implementation discussions.
+- **Options:** A: reviewed later documentation correction — advantage: clear shared baseline; disadvantage: small review task. B: leave in chat — advantage: no edit; disadvantage: stale source for collaborators.
+- **Approved decision:** A — Approved by: D1, D2, D3 (Date: 2026-12-25)
+- **Technical justification:** GitHub-accessible shared guidance must reflect all three developers; distinguish requirements phase from Spec §14 dataset-management Phase 2.
+- **Developer impact:** All three review roster, workflow, and phase terminology.
+- **Blocks implementation:** No technical blocker; track as a separate PR before parallel handoffs.
+
+## 12. Source traceability and classification
+
+The row-level FR/NFR references are the detailed requirement-to-source mapping. This reverse index checks coverage of the master specification without claiming every recommended detail appears there.
+
+| PROJECT_SPEC.md section | Requirements / draft coverage |
+|---|---|
+| §1 Project Vision | FR-001, FR-007, FR-009–010, FR-031–032; overview/objectives |
+| §2 Main Goal | FR-007, FR-009–018, FR-021–024, FR-031; project purpose |
+| §3 Multi-Agent Architecture | FR-004–005, FR-013–018, FR-020–022; NFR-005, NFR-007; six specialist responsibilities |
+| §4 AI Manager and Orchestration | FR-007, FR-009–012, FR-022–024, FR-028; NFR-002, NFR-007, NFR-009 |
+| §5 Dynamic Agent Selection | FR-010, FR-016; illustrative use cases, not fixed flows |
+| §6 Sequential/Parallel Execution | FR-009, FR-011–012, FR-023; FR-006 inferred lineage; NFR-008, NFR-011 |
+| §7 Adaptive Replanning | FR-005, FR-016, FR-022, FR-024–025; FR-008 inferred ambiguity handling; NFR-002 |
+| §8 Evidence-Based Execution | FR-019–020, FR-033; FR-006/008 inferred support; NFR-005, NFR-010 |
+| §9 Technology Stack | FR-001, FR-026, FR-028–030, FR-033; §3 constraints; NFR-003, NFR-007–008 |
+| §10 Database/File Storage | FR-003, FR-029–030; FR-006 inferred; NFR-009 |
+| §11 User Workflow | FR-001–004, FR-007, FR-022–023, FR-028, FR-032; NFR-013 |
+| §12 Security/Reliability | FR-002, FR-024–027, FR-033; NFR-001–004, NFR-011 |
+| §13 Cost Strategy | FR-012, FR-024–027, FR-035; NFR-001, NFR-008–009, NFR-011–012 |
+| §14 Implementation Roadmap | FR-001–004, FR-031–032, FR-034; NFR-014; incremental delivery; §6.1 explicit final-project architecture diagrams and recorded demonstration with proposed acceptance evidence; public deployment remains optional and constrained by ₹0 |
+| §15 Research/Contribution | FR-034; NFR-005, NFR-010, NFR-014; measured comparisons, no assumed novelty/superiority |
+| §16 Development Instructions | NFR-006, NFR-014; incremental understandable work, phase validation, documentation |
+| §17 Final Deliverable | FR-031–032; final cleaned-data information, EDA/charts, applicable ML, insights, audit, recommendations/report |
+
+**Inferred requirements:** FR-006 and FR-008 are not verbatim master-spec obligations. FR-025 is inferred from the master specification's bounded execution and explicitly reinforced by AGENTS.md. Reproducibility metadata beyond execution evidence is I/P under NFR-010 and DEC-025.
+
+**Repository supplements:** AGENTS.md requires approval before implementation; agreed schemas/statuses/recovery policies/test tooling; safe paths; explicit exhaustion; three-developer GitHub handoffs; no unauthorized commit/push/merge/deploy. README.md is orientation only. CONTRIBUTING.md reinforces small branches/PRs/reviews/secrets protection but has stale roster wording.
+
+**Mandatory subsequent user constraint (2026-12-08) and approved corrections:** ₹0 additional expenditure supersedes the master specification's minimal-cost/free-first flexibility. Traceability: §2.4 boundaries; §3.1 project constraints; FR-027; NFR-012 and NFR-014; §5.1 operational quota limits; §8 acceptance checks; DEC-013, DEC-017, DEC-024. Eligible free-tier APIs, free/open-source libraries, local infrastructure, no paid billing/fallback/subscription/cloud service, quota-aware termination, mock LLM providers for routine development and automated testing, and explicit all-three-developer approval before any future paid service are binding user requirements, not invented master-spec statements. Deliberately planned free-tier API integration checks must respect provider eligibility, approved privacy policies, available free-tier quotas, and ₹0 expenditure. PROJECT_SPEC.md is preserved unchanged.
+
+## 13. Contradictions, open questions, and blockers
+
+| Issue / question | Classification and required resolution | Decision |
+|---|---|---|
+| Three developers versus two listed in CONTRIBUTING.md | Documentation inconsistency; update in a separate PR | DEC-002, DEC-026 |
+| Escaped Markdown and phase numbering | Documentation defect/naming ambiguity; separate governance and roadmap phases | DEC-026 |
+| Exact live free-tier LLM provider/model & terms | Mock development unblocked; verify free-tier provider eligibility and privacy terms before live API checks | DEC-004, DEC-017 |
+| Architecture & detailed schemas | Exact DB schema, workflow topology, API endpoints, worker config, and code structure require separate architecture review | §14 |
+
+**Remaining deferred/follow-up items:** Update `CONTRIBUTING.md` (DEC-026), verify exact free-tier provider/model terms before live API calls (DEC-017), and complete the separately authorized architecture review before starting application code. Caching, durable resume, interactive clarification, and richer visualizations remain explicitly deferred.
+
+No major architecture is finalized here. Exact database schema, workflow topology, API endpoints, worker configuration, and code structure require a later, separately authorized architecture review.
+
+## 14. Team approval checklist and next steps
+
+All team approval checklist items below are reviewed and checked. Operational limits in §5.1 and final decision values in DEC-001–DEC-026 are approved with approver roles and dates recorded above.
+
+- [x] All three developers reviewed this draft and understand explicit/inferred/proposed distinctions.
+- [x] Confirm project objectives, users, local deployment boundary, and technology constraints.
+- [x] Review FR-001–035 and explicitly accept/revise inferred requirements.
+- [x] Review NFR-001–014 and approve measurable targets/fixtures without invented values.
+- [x] Approve MVP inclusions, deferred requirements, exclusions, and ML workload estimate.
+- [x] Assign named owners/reviewers for every specialist, platform area, and shared interface.
+- [x] Review each DEC-001–026; record accepted option, conditions, approvers, date, and any deferred work in a later authorized revision.
+- [x] Approve dataset support, cleaning/analytics catalog, and model evaluation policies.
+- [x] Approve privacy/outbound data, exact provider, credentials/logging/retention policy.
+- [x] Verify compliance with mandatory ₹0 operation: eligible free-tier API, free/open-source libraries, local infrastructure, no paid billing/subscription/cloud service/fallback, token/quota controls, graceful exhaustion, mock LLM providers for routine development and automated testing, eligibility/privacy/quota/₹0 checks for deliberately planned live integration, and the all-three-developer future paid-service approval gate.
+- [x] Approve contracts/statuses, state/dependency semantics, and revision/invalidation requirements.
+- [x] Approve numerical resource/API/retry/replan/concurrency/time budgets and exhaustion behavior.
+- [x] Approve isolation, worker permissions, package/network restrictions, and cleanup requirements.
+- [x] Approve audit authority, correction/re-audit, report validation, and final eligibility rules.
+- [x] Approve storage consistency, interruption, duplicate, partial-success, and progress/reconnect policies.
+- [x] Confirm report format and required presentation/content checks.
+- [x] Approve test tooling, acceptance criteria, provenance, fixtures, and baseline protocol.
+- [x] Confirm final-project architecture-diagram and recorded-demonstration ownership, formats, and proposed acceptance evidence in §6.1, separate from application functional requirements.
+- [x] Authorize a later correction of stale collaboration documentation; no other file changed by this draft.
+- [x] Approve the requirements baseline after resolving or explicitly deferring blockers.
+- [x] Review and approve the proposed architecture before application development; permission to proceed to architecture proposals has been supplied, but design choices remain subject to approval.
