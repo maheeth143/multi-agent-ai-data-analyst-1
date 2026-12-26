@@ -9,7 +9,7 @@ from backend.app.router import Registration, Router, RoutingContext
 from backend.app.scheduler import Capacity, Scheduler, TaskState
 
 
-def mock_plan(quality=False) -> ValidatedPlan:
+def mock_inputs(quality=False):
     outcomes = ["quality"] if quality else ["summary", "chart", "interpretation"]
     names = (
         ["quality", "audit"]
@@ -41,6 +41,11 @@ def mock_plan(quality=False) -> ValidatedPlan:
         for name in names
     ]
     proposal = dict(kind="plan_proposal", tasks=tasks, requested_coverage=outcomes)
+    return request, proposal
+
+
+def mock_plan(quality=False) -> ValidatedPlan:
+    request, proposal = mock_inputs(quality)
     provider = MockLLMProvider({provider_request(request): json.dumps(proposal)})
     result = Planner(provider).plan(request)
     if not isinstance(result, PlanningSuccess):

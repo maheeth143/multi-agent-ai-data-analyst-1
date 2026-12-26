@@ -64,3 +64,14 @@ trusted routes to each `Scheduler.select` call. One scheduler instance owns one 
 Selection reserves slots in DAG order under a local lock (default capacity one).
 Use `update` to record running or terminal observations and supply accepted output
 names and levels separately from completion. Reservations last in memory only.
+
+## Supervisor simulation
+
+Run `.venv\Scripts\python.exe demo_supervisor.py` for seven synthetic scenarios.
+Use one serialized caller per in-memory job. Supply current Router decisions and a
+trusted verifier for completion identity, evidence and safe retry clearance. The demo
+uses a synthetic receipt store. Changed outputs require explicit invalidation.
+Provisional limits allow one retry per capability, two retries per job, one revised
+proposal and one correction. Rejected proposals consume the revision budget.
+Analytical acceptance still requires a separate report audit and publication authorization
+before any report can be released.
