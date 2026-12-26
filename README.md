@@ -52,3 +52,15 @@ proposal = dict(kind="plan_proposal", requested_coverage=["quality"], tasks=[
 mock = MockLLMProvider({provider_request(request): json.dumps(proposal)})
 print(Planner(mock).plan(request).model_dump_json(indent=2))
 ```
+
+## Simulated routing and scheduling
+
+Run `.venv\Scripts\python.exe demo_dispatch.py` from the repository root. The demo
+uses synthetic profiles, registrations and completion states. It prints dispatch
+selections for sales and quality plans, plus blocking reasons.
+
+The Router chooses the lowest eligible specialist ID in lexical order. Pass current
+trusted routes to each `Scheduler.select` call. One scheduler instance owns one plan.
+Selection reserves slots in DAG order under a local lock (default capacity one).
+Use `update` to record running or terminal observations and supply accepted output
+names and levels separately from completion. Reservations last in memory only.

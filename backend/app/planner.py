@@ -34,6 +34,7 @@ class Capability:
 
 
 # One output per capability in the descriptive catalog. Audit covers every selected output.
+CATALOG_VERSION = "1.0"
 CATALOG = MappingProxyType(
     {
         "quality": Capability("data_engineer", "quality_findings"),
@@ -50,7 +51,7 @@ def provider_request(request: PlanningRequest) -> str:
     return json.dumps(
         {
             "request": request.model_dump(mode="json"),
-            "catalog_version": "1.0",
+            "catalog_version": CATALOG_VERSION,
             "capabilities": {
                 name: {"agent_name": spec.agent, "requires": spec.prerequisites}
                 for name, spec in CATALOG.items()
