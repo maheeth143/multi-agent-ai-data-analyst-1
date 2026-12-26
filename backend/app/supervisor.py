@@ -39,6 +39,12 @@ def classify(result: AgentResult) -> str:
     return "PERMANENT_FAILURE"
 
 
+class PlanningStopped(ValueError):
+    def __init__(self, failure: PlanningFailure):
+        super().__init__(failure.error.code)
+        self.failure = failure
+
+
 class Supervisor:
     def __init__(
         self,
@@ -53,7 +59,7 @@ class Supervisor:
         self._job = TypeAdapter(NonBlankText).validate_python(job_id, strict=True)
         initial = Planner(provider).plan(request)
         if isinstance(initial, PlanningFailure):
-            raise ValueError(initial.error.code)
+            raise PlanningStopped(initial)
         self._request = request
         self._verify = verify
         self._budget = budget

@@ -11,6 +11,70 @@ from backend.app.workflow import AuditDecision, Budget, Completion, Finding, Out
 from demo_dispatch import mock_inputs, mock_routes
 
 
+def synthetic_result(dispatch, outputs, unresolved, failure=None, reject=None, correctable=True):
+    task = dispatch.route.task
+    ref = "simulated:" + dispatch.attempt_id
+    evidence = ["evidence:" + ref]
+    errors = []
+    output = audit = None
+    if failure:
+        errors.append(
+            ErrorIssue(
+                kind="error",
+                code="SIMULATED",
+                category="execution",
+                scope_refs=[],
+                safe_message="Simulated failure",
+                origin="simulation",
+                evidence_refs=evidence,
+                recovery_class=failure,
+            )
+        )
+    else:
+        output = Output(
+            task_id=task.task_id,
+            attempt_id=dispatch.attempt_id,
+            output_name=CATALOG[task.capability_ref].output,
+            output_ref=ref,
+            evidence_refs=evidence,
+        )
+        if task.agent_name == "quality_auditor":
+            findings = []
+            if reject:
+                affected = next(o for o in outputs if o.output_name == reject)
+                findings.append(
+                    Finding(
+                        task_id=affected.task_id,
+                        output_ref=affected.output_ref,
+                        code="SIMULATED_DISCREPANCY",
+                        correctable=correctable,
+                    )
+                )
+            audit = AuditDecision(
+                audit_id=ref,
+                revision_id=dispatch.revision_id,
+                outcome="rejected" if reject else "accepted",
+                scope=outputs,
+                findings=findings,
+                resolves_decision_refs=() if reject else unresolved,
+            )
+    result = AgentResult(
+        schema_version="1.0",
+        contract_type="AgentResult",
+        task_id=task.task_id,
+        agent_name=task.agent_name,
+        status="failed" if failure else "succeeded",
+        finding_refs=[],
+        metric_refs=[],
+        artifact_refs=[],
+        evidence_refs=evidence,
+        warnings=[],
+        errors=errors,
+    )
+    item = Completion(dispatch=dispatch, result=result, output=output, audit=audit)
+    return item
+
+
 class Simulation:
     def __init__(self, budget=Budget(), quality=False):
         self.request, self.proposal = mock_inputs(quality)
@@ -34,66 +98,9 @@ class Simulation:
         return self.job.dispatch(mock_routes(self.job.revision.plan), dataset_ready=True)
 
     def result(self, dispatch, failure=None, reject=None, correctable=True):
-        task = dispatch.route.task
-        ref = "simulated:" + dispatch.attempt_id
-        evidence = ["evidence:" + ref]
-        errors = []
-        output = audit = None
-        if failure:
-            errors.append(
-                ErrorIssue(
-                    kind="error",
-                    code="SIMULATED",
-                    category="execution",
-                    scope_refs=[],
-                    safe_message="Simulated failure",
-                    origin="simulation",
-                    evidence_refs=evidence,
-                    recovery_class=failure,
-                )
-            )
-        else:
-            output = Output(
-                task_id=task.task_id,
-                attempt_id=dispatch.attempt_id,
-                output_name=CATALOG[task.capability_ref].output,
-                output_ref=ref,
-                evidence_refs=evidence,
-            )
-            if task.agent_name == "quality_auditor":
-                findings = []
-                if reject:
-                    affected = next(o for o in self.job.outputs if o.output_name == reject)
-                    findings.append(
-                        Finding(
-                            task_id=affected.task_id,
-                            output_ref=affected.output_ref,
-                            code="SIMULATED_DISCREPANCY",
-                            correctable=correctable,
-                        )
-                    )
-                audit = AuditDecision(
-                    audit_id=ref,
-                    revision_id=dispatch.revision_id,
-                    outcome="rejected" if reject else "accepted",
-                    scope=self.job.outputs,
-                    findings=findings,
-                    resolves_decision_refs=() if reject else self.job.state.unresolved,
-                )
-        result = AgentResult(
-            schema_version="1.0",
-            contract_type="AgentResult",
-            task_id=task.task_id,
-            agent_name=task.agent_name,
-            status="failed" if failure else "succeeded",
-            finding_refs=[],
-            metric_refs=[],
-            artifact_refs=[],
-            evidence_refs=evidence,
-            warnings=[],
-            errors=errors,
+        item = synthetic_result(
+            dispatch, self.job.outputs, self.job.state.unresolved, failure, reject, correctable
         )
-        item = Completion(dispatch=dispatch, result=result, output=output, audit=audit)
         self.receipts[dispatch.attempt_id] = item
         return item
 

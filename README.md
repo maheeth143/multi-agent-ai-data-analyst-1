@@ -75,3 +75,28 @@ Provisional limits allow one retry per capability, two retries per job, one revi
 proposal and one correction. Rejected proposals consume the revision budget.
 Analytical acceptance still requires a separate report audit and publication authorization
 before any report can be released.
+
+## LangGraph Manager and specialist integration
+
+Run `.venv\Scripts\python.exe demo_manager.py` for local node traces and simulated outcomes.
+`Manager.invoke(Run(...))` creates per-run services and a Supervisor. The provisional limit
+is 64 work nodes plus finalization. The recursion guard allows four extra steps.
+Batches execute sequentially. Internal graph state references live Python services and
+the Supervisor, so runs are synchronous and in memory with no checkpoint resume or
+runtime deadline. Tracing is disabled during invocation.
+
+Developer 2 and 3 adapters use the internal contracts in `backend/app/manager.py` and
+`workflow.py`. Register a distinct specialist ID, role, capability, catalog version,
+supported input slots, availability and execution eligibility with the Router.
+Supply authorization from trusted application policy. Implement
+`execute(dispatch, inputs, unresolved)` for authorized dispatches only. Inputs are
+accepted predecessor outputs. Dataset access must be supplied separately by the
+trusted execution layer. Unresolved IDs identify prior audit rejections.
+
+Return a `Completion` echoing the dispatch (job, revision, attempt, reservation, task
+and specialist), with a matching `AgentResult`. Success needs a fresh output reference,
+catalog output name and matching evidence references. Use registered artifact references
+for files. The independent auditor binds decisions to the exact revision and output scope.
+Failures carry structured errors and recovery classes. A separate trusted verifier
+must validate identity, reference availability, evidence and safe retry clearance.
+The demo receipt store simulates this boundary. Report publication stays disabled.
