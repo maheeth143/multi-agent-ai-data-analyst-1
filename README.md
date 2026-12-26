@@ -22,3 +22,33 @@ Run from the worktree root:
   Dispatch requires additional checks for outputs, lineage and policy.
 - `backend/app/llm_provider.py` validates fixture JSON against the requested Pydantic model.
   The tests exercise the mock locally and call the existing health route through ASGI.
+
+## Mock Planner example
+
+Run this Python snippet from the repository root using the implementation environment.
+Supply an interpreted objective with outcomes from `quality`, `summary`, `chart`, and
+`interpretation`. The latter three require a nonempty profile with numeric columns.
+A validated plan proposes work. Execution and audit decisions happen later.
+
+```python
+import json
+from backend.app.llm_provider import MockLLMProvider
+from backend.app.planner import Planner, provider_request
+from backend.app.planning import PlanningRequest
+
+request = PlanningRequest(
+    schema_version="1.0", contract_type="PlanningRequest",
+    objective=dict(text="Check sales quality", disposition="resolved",
+                   intent="descriptive", requested_outcomes=["quality"]),
+    profile=dict(profile_id="synthetic", row_count=100, has_numeric_columns=True),
+    constraints=dict(max_tasks=2, allowed_agents=["data_engineer", "quality_auditor"]),
+)
+proposal = dict(kind="plan_proposal", requested_coverage=["quality"], tasks=[
+    dict(label="check", agent_name="data_engineer", capability_ref="quality",
+         predecessor_labels=[], requiredness="required"),
+    dict(label="review", agent_name="quality_auditor", capability_ref="audit",
+         predecessor_labels=["check"], requiredness="required"),
+])
+mock = MockLLMProvider({provider_request(request): json.dumps(proposal)})
+print(Planner(mock).plan(request).model_dump_json(indent=2))
+```
