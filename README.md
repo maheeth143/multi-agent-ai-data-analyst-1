@@ -85,18 +85,73 @@ Batches execute sequentially. Internal graph state references live Python servic
 the Supervisor, so runs are synchronous and in memory with no checkpoint resume or
 runtime deadline. Tracing is disabled during invocation.
 
-Developer 2 and 3 adapters use the internal contracts in `backend/app/manager.py` and
-`workflow.py`. Register a distinct specialist ID, role, capability, catalog version,
-supported input slots, availability and execution eligibility with the Router.
-Supply authorization from trusted application policy. Implement
-`execute(dispatch, inputs, unresolved)` for authorized dispatches only. Inputs are
-accepted predecessor outputs. Dataset access must be supplied separately by the
-trusted execution layer. Unresolved IDs identify prior audit rejections.
+### Specialist integration for D2 and D3
 
-Return a `Completion` echoing the dispatch (job, revision, attempt, reservation, task
-and specialist), with a matching `AgentResult`. Success needs a fresh output reference,
-catalog output name and matching evidence references. Use registered artifact references
-for files. The independent auditor binds decisions to the exact revision and output scope.
-Failures carry structured errors and recovery classes. A separate trusted verifier
-must validate identity, reference availability, evidence and safe retry clearance.
-The demo receipt store simulates this boundary. Report publication stays disabled.
+These are internal Python contracts. The controlled catalog in
+`backend.app.planner` uses version `1.0`. Each entry needs a registered implementation.
+
+| Capability | Role | Required input slots | Output name |
+| --- | --- | --- | --- |
+| quality | data_engineer | dataset | quality_findings |
+| prepare | data_engineer | dataset | prepared_data |
+| summary | eda | prepared_data | statistics |
+| chart | visualization | statistics | chart_artifact |
+| interpretation | business_analyst | statistics | claims |
+| audit | quality_auditor | every selected analytical output | audit_decision |
+
+ML requests currently return `ML_DEFERRED`. To register a specialist, supply one
+`Registration` per capability to the job's Router. Use distinct producer and auditor
+identities. This synthetic fragment illustrates a single summary binding:
+
+```python
+from backend.app.agent_contracts import AgentResult, ErrorIssue
+from backend.app.manager import ExecutionAdapter, Manager, Services
+from backend.app.planner import CATALOG_VERSION
+from backend.app.router import Registration, Router
+from backend.app.workflow import Completion, Dispatch, Output
+from demo_supervisor import synthetic_result
+
+summary = Registration(
+    specialist_id="mock-eda", agent_name="eda", capability_ref="summary",
+    version=CATALOG_VERSION, supported_inputs=["prepared_data"],
+    available=True, execution_eligible=True,
+)
+router = Router([summary])
+
+class SyntheticSummary:
+    def execute(self, dispatch: Dispatch, inputs: tuple[Output, ...],
+                unresolved: tuple[str, ...]) -> Completion:
+        if dispatch.route.specialist_id != summary.specialist_id or dispatch.route.task.capability_ref != "summary":
+            raise ValueError("Unexpected dispatch")
+        return synthetic_result(dispatch, inputs, unresolved)
+```
+
+For a full run, see [demo_manager.py](demo_manager.py). Pass a per-run factory to
+`Manager` returning `Services(provider, router, executor, verify)`. Include every
+required registration. Replace the fixture with an executor that maps the authorized
+specialist ID, capability and version to a controlled worker operation. Derive
+availability, execution eligibility and run authorization from trusted application state.
+
+- Echo the exact `Dispatch` in `Completion`. It carries job_id, revision_id, attempt_id,
+  reservation_id and route. Read task_id and agent_name from `dispatch.route.task`.
+- Resolve immutable predecessor `Output` references by task ID and output name.
+  Root tasks receive an empty tuple. Bind the job to a scoped dataset reference
+  separately in the factory. The profile is a summary. Keep raw rows inside the worker.
+- Return an `AgentResult` with schema_version `1.0`, contract_type `AgentResult`,
+  matching task and role, status, finding_refs, metric_refs, evidence_refs, artifact_refs,
+  warnings and errors. Supply empty collections where applicable. Success requires a
+  fresh versioned output_ref, expected output_name, matching task and attempt IDs,
+  and identical nonempty evidence_refs on the result and output. Register artifacts
+  before referencing them. Warnings currently block successful acceptance.
+- For failed execution omit output and audit. Include an `ErrorIssue` with kind
+  `error`, code, category, scope_refs, safe_message, origin, evidence_refs and
+  recovery_class. Only verified transient failures or timeouts qualify for retry.
+  Invalid input may trigger replanning. Policy and security errors stop the job.
+- The trusted verifier must independently check identity, evidence, artifact integrity
+  and safe retry clearance. Only the Supervisor promotes results. The independent
+  auditor returns `backend.app.workflow.AuditDecision` for the current revision and
+  exact input scope, using the output reference as audit_id. Acceptance must resolve
+  outstanding rejection IDs from `unresolved`.
+
+The demo simulates verification and execution. Real worker isolation, reference
+resolution and report-specific audit are pending. Publication stays disabled.
