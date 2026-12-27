@@ -8,6 +8,7 @@ from backend.app.planner import CATALOG, CATALOG_VERSION, provider_request
 from backend.app.router import Registration, Router
 from backend.app.scheduler import Capacity
 from backend.app.workflow import Completion, Dispatch, Output
+
 from .demo_dispatch import mock_inputs
 from .demo_supervisor import synthetic_result
 
