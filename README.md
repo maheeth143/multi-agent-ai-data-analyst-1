@@ -55,7 +55,7 @@ print(Planner(mock).plan(request).model_dump_json(indent=2))
 
 ## Simulated routing and scheduling
 
-Run `.venv\Scripts\python.exe demo_dispatch.py` from the repository root. The demo
+Run `.venv\Scripts\python.exe -m demo.demo_dispatch` from the repository root. The demo
 uses synthetic profiles, registrations and completion states. It prints dispatch
 selections for sales and quality plans, plus blocking reasons.
 
@@ -67,7 +67,7 @@ names and levels separately from completion. Reservations last in memory only.
 
 ## Supervisor simulation
 
-Run `.venv\Scripts\python.exe demo_supervisor.py` for seven synthetic scenarios.
+Run `.venv\Scripts\python.exe -m demo.demo_supervisor` for seven synthetic scenarios.
 Use one serialized caller per in-memory job. Supply current Router decisions and a
 trusted verifier for completion identity, evidence and safe retry clearance. The demo
 uses a synthetic receipt store. Changed outputs require explicit invalidation.
@@ -78,7 +78,7 @@ before any report can be released.
 
 ## LangGraph Manager and specialist integration
 
-Run `.venv\Scripts\python.exe demo_manager.py` for local node traces and simulated outcomes.
+Run `.venv\Scripts\python.exe -m demo.demo_manager` for local node traces and simulated outcomes.
 `Manager.invoke(Run(...))` creates per-run services and a Supervisor. The provisional limit
 is 64 work nodes plus finalization. The recursion guard allows four extra steps.
 Batches execute sequentially. Internal graph state references live Python services and
@@ -126,7 +126,7 @@ class SyntheticSummary:
         return synthetic_result(dispatch, inputs, unresolved)
 ```
 
-For a full run, see [demo_manager.py](demo_manager.py). Pass a per-run factory to
+For a full run, see [demo/demo_manager.py](demo/demo_manager.py). Pass a per-run factory to
 `Manager` returning `Services(provider, router, executor, verify)`. Include every
 required registration. Replace the fixture with an executor that maps the authorized
 specialist ID, capability and version to a controlled worker operation. Derive
