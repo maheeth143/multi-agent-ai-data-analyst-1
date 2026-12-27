@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from backend.app.planner import CATALOG_VERSION
 from backend.app.router import Registration, Route, Router, RoutingContext
 from backend.app.scheduler import Capacity, Scheduler, TaskState
-from demo_dispatch import mock_plan, mock_routes, simulate, simulated_output
+from demo.demo_dispatch import mock_plan, mock_routes, simulate, simulated_output
 
 
 def registration(name="mock", **changes):

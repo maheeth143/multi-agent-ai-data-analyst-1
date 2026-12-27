@@ -6,7 +6,7 @@ from langsmith.utils import tracing_is_enabled
 
 from backend.app.planner import Planner
 from backend.app.workflow import Budget
-from demo_manager import SyntheticAdapter, fixture
+from demo.demo_manager import SyntheticAdapter, fixture
 
 
 def invoke(scenario="sales", workers=2):

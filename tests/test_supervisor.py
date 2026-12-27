@@ -1,8 +1,8 @@
 import pytest
 
 from backend.app.workflow import Budget
-from demo_dispatch import mock_routes
-from demo_supervisor import Simulation
+from demo.demo_dispatch import mock_routes
+from demo.demo_supervisor import Simulation
 
 
 def test_sales_completion_separates_publication():
