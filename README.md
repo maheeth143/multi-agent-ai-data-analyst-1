@@ -109,7 +109,7 @@ from backend.app.manager import ExecutionAdapter, Manager, Services
 from backend.app.planner import CATALOG_VERSION
 from backend.app.router import Registration, Router
 from backend.app.workflow import Completion, Dispatch, Output
-from demo_supervisor import synthetic_result
+from demo.demo_supervisor import synthetic_result
 
 summary = Registration(
     specialist_id="mock-eda", agent_name="eda", capability_ref="summary",
