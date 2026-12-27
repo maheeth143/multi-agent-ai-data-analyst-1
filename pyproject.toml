@@ -1,0 +1,39 @@
+[project]
+name = "multi-agent-ai-data-analyst"
+version = "0.0.0"
+description = "Local, audited data analysis with dynamic agent orchestration."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi<1",
+    "langgraph==1.3.6",
+    "pydantic==2.14.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.uv]
+package = false
+required-version = "==0.13.13"
+default-groups = []
+python-downloads = "never"
+no-build = true
+
+[tool.pytest.ini_options]
+minversion = "9.2"
+addopts = [
+    "--strict-config",
+    "--strict-markers",
+    "--import-mode=importlib",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
