@@ -1,4 +1,4 @@
-import pytest
+import pytest  # type: ignore[import-not-found]
 
 import backend.app.csv_profiler as csv_profiler
 from backend.app.csv_profiler import CSVProfileError, profile_csv
