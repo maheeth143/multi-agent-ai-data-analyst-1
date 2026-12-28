@@ -76,6 +76,8 @@ type Phase = Literal["plan", "route", "schedule", "execute", "supervise", "repla
 
 
 class Control(Input, total=False):
+    """Only run exists at entry. Each phase adds channels through partial updates."""
+
     services: Services
     job: Supervisor
     failure: PlanningFailure
@@ -92,6 +94,8 @@ class Control(Input, total=False):
 
 
 def route(state: Control):
+    if "job" not in state or "services" not in state:
+        raise ValueError("Routing requires a planned job and services")
     router = state["services"].router
     routes = {}
     for task in state["job"].revision.plan.tasks:
@@ -106,6 +110,8 @@ def route(state: Control):
 
 
 def schedule(state: Control):
+    if "job" not in state or "routes" not in state:
+        raise ValueError("Scheduling requires a job and routes")
     job = state["job"]
     batch = job.dispatch(state["routes"], dataset_ready=state["run"].dataset_ready)
     if not batch:
@@ -122,6 +128,8 @@ def schedule(state: Control):
 
 
 def execute(state: Control):
+    if "job" not in state or "services" not in state or "dispatches" not in state:
+        raise ValueError("Execution requires a job, services and dispatches")
     job = state["job"]
     results = []
     for dispatch in state["dispatches"]:
@@ -149,6 +157,8 @@ def next_control(job: Supervisor) -> Phase:
 
 
 def supervise(state: Control):
+    if "job" not in state or "dispatches" not in state or "results" not in state:
+        raise ValueError("Supervision requires a job, dispatches and results")
     job = state["job"]
     decisions = list(state.get("decisions", ()))
     for dispatch, result in zip(state["dispatches"], state["results"], strict=True):
@@ -168,21 +178,30 @@ def supervise(state: Control):
 
 
 def replan(state: Control):
+    if "job" not in state or "services" not in state or "decisions" not in state:
+        raise ValueError("Replanning requires a job, services and prior decisions")
     job = state["job"]
     services = state["services"]
     action = job.replan(services.replan_provider or services.provider)
     return {"decisions": state["decisions"] + (action,), "next_phase": next_control(job)}
 
 
-def finalize(state: Control):
+def finalize(state: Control) -> Final:
+    if "trace" not in state or "steps" not in state:
+        raise ValueError("Finalization requires a trace and step count")
     job = state.get("job")
     reason = state.get("reason")
-    if job and reason and job.state.phase in {"running", "replanning"}:
-        job.interrupt()
+    if job is None:
+        if "failure" not in state or not reason:
+            raise ValueError("Finalization without a job requires a planning failure and reason")
+    else:
+        if reason and job.state.phase in {"running", "replanning"}:
+            job.interrupt()
+        reason = reason or job.state.reason
     return {
         "outcome": Outcome(
             job_id=state["run"].job_id,
-            reason=reason or job.state.reason,
+            reason=reason,
             workflow=job.state if job else None,
             planning_failure=state.get("failure"),
             publication=job.publication() if job else None,
