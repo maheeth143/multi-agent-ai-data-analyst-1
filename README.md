@@ -85,6 +85,27 @@ Batches execute sequentially. Internal graph state references live Python servic
 the Supervisor, so runs are synchronous and in memory with no checkpoint resume or
 runtime deadline. Tracing is disabled during invocation.
 
+### Milestone 6B local CSV quality integration
+
+Run `.venv\Scripts\python.exe -m demo.demo_csv_quality` from the repository root.
+The mock Planner proposes quality and audit. The Manager dispatches Developer 2's
+`profile_csv` through [CSVQualityAdapter](backend/app/csv_quality.py). The synthetic
+fixture has three rows, two columns, one duplicate row and one missing units value.
+The expected execution decision is `ACCEPTED`. No independent auditor is registered,
+so the job stops with `SPECIALIST_UNAVAILABLE` and publication stays blocked.
+
+Use a fresh adapter per invocation with a trusted job ID and local fixture path.
+Register `CSV_QUALITY` and pass the adapter and its `verify` method to `Services`.
+The adapter retains immutable profiles in memory. The output, metrics, findings
+when present, and evidence refer to the same profile. Use `resolve(job_id, output)`
+with the exact output supplied by the Supervisor. Historical receipts do not grant
+approval. CSV validation failures use the existing bounded invalid-input policy.
+
+Run `.venv\Scripts\python.exe -m pytest tests/test_csv_quality.py` for integration
+checks including simulated audit rejection. This in-process demo uses trusted
+fixtures only. Isolated upload execution, preparation, EDA and independent audit
+remain pending.
+
 ### Specialist integration for D2 and D3
 
 These are internal Python contracts. The controlled catalog in
