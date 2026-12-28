@@ -103,7 +103,48 @@ approval. CSV validation failures use the existing bounded invalid-input policy.
 
 Run `.venv\Scripts\python.exe -m pytest tests/test_csv_quality.py` for integration
 checks including simulated audit rejection. This in-process demo uses trusted
-fixtures only. Isolated upload execution, preparation, EDA and independent audit
+fixtures only. Isolated upload execution, preparation and EDA remain pending.
+
+### Milestone 6C local independent CSV audit
+
+Run from the repository root in the existing environment.
+
+```powershell
+.venv\Scripts\python.exe -m demo.demo_csv_auditor
+.venv\Scripts\python.exe -m pytest tests/test_csv_auditor.py
+```
+
+Scenario A verifies three rows, two columns, one duplicate and one missing units
+value (33.33%). Scenario B changes the first reported row count to four. The
+Supervisor requests a fresh profile and a second audit. Both scenarios leave
+report publication disabled. The 6B demo still exercises the missing-auditor path.
+
+For a quality-only plan, follow [the demo factory](demo/demo_csv_auditor.py).
+Supply the producer and [CSVQualityAuditor](backend/app/csv_auditor.py) with the
+same trusted job ID, original path and immutable `DatasetVersion` (dataset ID,
+version and expected SHA-256 of the original bytes). Obtain these from trusted
+registration metadata before execution. The fixture uses a known literal.
+Use fresh instances per run and pass the auditor's router, executor and verifier
+to Manager services. The execution boundary delegates quality to D2. The separate
+`csv-quality-auditor` registration accepts only one current `quality_findings` output.
+Profile references bind the dispatch, dataset and full profile. Audit receipts
+in `auditor.audits` bind independent measurements and findings to that exact output.
+
+The local verifier reads UTF-8 with optional BOM, uses the same bounded comma or
+semicolon detection policy and strict CSV parsing, and skips physical blank lines.
+It checks ordered headers by position (including repeated or blank names), dimensions,
+and duplicate count as total rows minus distinct untrimmed field tuples. Missing
+counts equal rows minus nonblank cells after stripping whitespace. Percentages
+must equal Python `round(missing * 100 / rows, 2)` exactly (binary float, ties
+to even), or `0.0` for no rows. Counts must be exact integers. Ambiguous single-column
+samples containing tabs or pipes fail closed. Measurement mismatches allow bounded
+correction. Missing or stale evidence and source integrity failures block approval.
+
+This scope excludes inferred types, issue prose, preparation, EDA and report claims.
+The profiler and verifier share Python's CSV parser and dialect heuristics. The
+verifier keeps distinct rows in memory during the check. File checks are point-in-time
+and require a stable local fixture. D2 integration still needs a trusted immutable
+version resolver and isolated execution. Durable audit storage and report approval
 remain pending.
 
 ### Specialist integration for D2 and D3
