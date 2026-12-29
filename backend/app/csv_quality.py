@@ -1,11 +1,16 @@
 """In-memory quality binding for trusted local CSV fixtures, one instance per run."""
 
+import json
+from hashlib import sha256
 from pathlib import Path
 
-from backend.app.agent_contracts import AgentResult, ErrorIssue
+from pydantic import Field
+
+from backend.app.agent_contracts import AgentResult, ContractModel, ErrorIssue, NonBlankText
 from backend.app.csv_profiler import CSVProfile, CSVProfileError, profile_csv
 from backend.app.planner import CATALOG, CATALOG_VERSION
 from backend.app.router import Registration
+from backend.app.upload_policy import MAX_FILE_SIZE_BYTES
 from backend.app.workflow import Completion, Dispatch, Output
 
 CSV_QUALITY = Registration(
@@ -19,11 +24,31 @@ CSV_QUALITY = Registration(
 )
 
 
-def _completion(dispatch: Dispatch, record: CSVProfile | ErrorIssue) -> Completion:
+class DatasetVersion(ContractModel):
+    dataset_id: NonBlankText
+    version: NonBlankText
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+    def read(self, path: Path) -> bytes:
+        if path.suffix.lower() != ".csv" or not path.is_file():
+            raise ValueError("Expected CSV file")
+        with path.open("rb") as source:
+            data = source.read(MAX_FILE_SIZE_BYTES + 1)
+        if len(data) > MAX_FILE_SIZE_BYTES or sha256(data).hexdigest() != self.sha256:
+            raise ValueError("Invalid CSV size or content")
+        return data
+
+
+def _completion(
+    dispatch: Dispatch, record: CSVProfile | ErrorIssue, dataset: DatasetVersion | None = None
+) -> Completion:
     task = dispatch.route.task
     ref = f"csv:{dispatch.job_id}:{dispatch.revision_id}:{dispatch.attempt_id}"
     output = None
     if isinstance(record, CSVProfile):
+        if dataset:
+            payload = [dataset.model_dump(), dispatch.model_dump(), record.to_dict()]
+            ref += ":" + sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
         output = Output(
             task_id=task.task_id,
             attempt_id=dispatch.attempt_id,
@@ -50,9 +75,10 @@ def _completion(dispatch: Dispatch, record: CSVProfile | ErrorIssue) -> Completi
 class CSVQualityAdapter:
     """The trusted caller binds the file. No path comes from a task or reference."""
 
-    def __init__(self, job_id: str, path: Path):
+    def __init__(self, job_id: str, path: Path, dataset: DatasetVersion | None = None):
         self._job_id = job_id
         self._path = path
+        self._dataset = dataset
         self._records: dict[str, tuple[Dispatch, CSVProfile | ErrorIssue]] = {}
 
     def execute(
@@ -88,24 +114,50 @@ class CSVQualityAdapter:
             record = error("INVALID_QUALITY_ROUTE", "policy")
         else:
             try:
+                if self._dataset:
+                    self._dataset.read(self._path)
                 record = profile_csv(self._path)
+                if self._dataset:
+                    self._dataset.read(self._path)
             except CSVProfileError:
                 record = error("INVALID_CSV", "invalid_input")
+            except ValueError:
+                record = error("INVALID_DATASET_VERSION", "policy")
             except InterruptedError:
                 raise
             except OSError:
                 record = error("CSV_READ_FAILED", "permanent")
         self._records[dispatch.attempt_id] = (dispatch, record)
-        return _completion(dispatch, record)
+        return _completion(dispatch, record, self._dataset)
 
     @property
     def completions(self) -> tuple[Completion, ...]:
         """Execution receipts only. Acceptance belongs to the Supervisor."""
-        return tuple(_completion(dispatch, record) for dispatch, record in self._records.values())
+        return tuple(
+            _completion(dispatch, record, self._dataset)
+            for dispatch, record in self._records.values()
+        )
 
     def verify(self, item: Completion) -> bool:
         receipt = self._records.get(item.dispatch.attempt_id)
-        return receipt is not None and item == _completion(*receipt)
+        return receipt is not None and item == _completion(*receipt, self._dataset)
+
+    def has_attempt(self, attempt_id: str) -> bool:
+        return attempt_id in self._records
+
+    def current_profile(
+        self, dispatch: Dispatch, dataset: DatasetVersion, output: Output
+    ) -> CSVProfile:
+        """Audit only the latest attempt for this version in the current revision."""
+        latest = next(reversed(self._records), None)
+        if (
+            dataset != self._dataset
+            or latest is None
+            or latest != output.attempt_id
+            or self._records[latest][0].revision_id != dispatch.revision_id
+        ):
+            raise ValueError("Stale or foreign CSV evidence")
+        return self.resolve(dispatch.job_id, output)
 
     def resolve(self, job_id: str, output: Output) -> CSVProfile:
         """Resolve the exact versioned profile containing metrics and quality findings."""
@@ -114,7 +166,7 @@ class CSVQualityAdapter:
             job_id != self._job_id
             or receipt is None
             or not isinstance(receipt[1], CSVProfile)
-            or output != _completion(*receipt).output
+            or output != _completion(*receipt, self._dataset).output
         ):
             raise ValueError("Unknown CSV quality output for this job")
         return receipt[1]
