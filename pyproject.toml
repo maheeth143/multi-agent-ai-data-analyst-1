@@ -8,6 +8,7 @@ dependencies = [
     "fastapi<1",
     "langgraph==1.3.6",
     "pydantic==2.14.4",
+    "python-multipart>=0.0.37",
 ]
 
 [dependency-groups]
