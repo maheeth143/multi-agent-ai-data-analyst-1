@@ -34,6 +34,7 @@ class Route(ContractModel):
     task: TaskSpec
     specialist_id: NonBlankText
     version: NonBlankText
+    revision_bound: bool = False
 
 
 class RoutingFailure(ContractModel):
@@ -54,7 +55,11 @@ type RoutingOutcome = Route | RoutingFailure
 
 
 class Router:
-    def __init__(self, registrations: Iterable[Registration]) -> None:
+    def __init__(
+        self, registrations: Iterable[Registration], *, revision_bound: bool = False
+    ) -> None:
+        # The trusted executor's evidence store determines the lifetime of its outputs.
+        self._revision_bound = revision_bound
         self._registrations = sorted(registrations, key=lambda r: r.specialist_id)
         roles = {}
         for registration in self._registrations:
@@ -103,6 +108,9 @@ class Router:
         for candidate in candidates:
             if candidate.available:
                 return Route(
-                    task=task, specialist_id=candidate.specialist_id, version=context.version
+                    task=task,
+                    specialist_id=candidate.specialist_id,
+                    version=context.version,
+                    revision_bound=self._revision_bound,
                 )
         return reject("UNAVAILABLE")

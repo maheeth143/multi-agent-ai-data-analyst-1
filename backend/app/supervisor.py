@@ -350,7 +350,13 @@ class Supervisor:
     def _activate(self, plan, affected, reason):
         current = {t.task_id: t for t in plan.tasks}
         changed = {t.task_id for t in self.revision.plan.tasks if current.get(t.task_id) != t}
-        self._invalidate(affected | changed)
+        # Expire revision-local evidence and its dependents before restoring scheduler state.
+        expired = {
+            task_id
+            for task_id, item in self._accepted.items()
+            if item.dispatch.route.revision_bound
+        }
+        self._invalidate(affected | changed | expired)
         self._revisions.append(
             Revision(revision_id=self.revision.revision_id + 1, plan=plan, reason=reason)
         )

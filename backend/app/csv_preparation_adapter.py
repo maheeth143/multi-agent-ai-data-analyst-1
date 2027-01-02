@@ -1,5 +1,8 @@
 """In-memory execution binding for deterministic CSV preparation."""
 
+import json
+from dataclasses import asdict
+from hashlib import sha256
 from pathlib import Path
 
 from backend.app.agent_contracts import AgentResult, ErrorIssue
@@ -9,6 +12,7 @@ from backend.app.csv_preparation import (
     prepare_csv,
 )
 from backend.app.csv_profiler import CSVProfileError
+from backend.app.csv_quality import DatasetIntegrityError, DatasetVersion
 from backend.app.planner import CATALOG, CATALOG_VERSION
 from backend.app.router import Registration
 from backend.app.workflow import Completion, Dispatch, Output
@@ -25,13 +29,10 @@ CSV_PREPARATION = Registration(
 
 
 def _completion(
-    dispatch: Dispatch, record: PreparedDataset | ErrorIssue
+    dispatch: Dispatch, record: PreparedDataset | ErrorIssue, suffix: str = ""
 ) -> Completion:
     task = dispatch.route.task
-    ref = (
-        f"prepared:{dispatch.job_id}:"
-        f"{dispatch.revision_id}:{dispatch.attempt_id}"
-    )
+    ref = f"prepared:{dispatch.job_id}:{dispatch.revision_id}:{dispatch.attempt_id}{suffix}"
     output = None
     if isinstance(record, PreparedDataset):
         output = Output(
@@ -66,11 +67,14 @@ class CSVPreparationAdapter:
         job_id: str,
         path: str | Path,
         config: PreparationConfig = PreparationConfig(),
+        *,
+        dataset: DatasetVersion | None = None,
     ) -> None:
         self._job_id = job_id
         self._path = Path(path)
         self._config = config
-        self._records: dict[str, tuple[Dispatch, PreparedDataset | ErrorIssue]] = {}
+        self._dataset = dataset
+        self._records: dict[str, tuple[Completion, PreparedDataset | ErrorIssue]] = {}
 
     def execute(
         self,
@@ -104,35 +108,49 @@ class CSVPreparationAdapter:
             or task.dependencies
             or inputs
         ):
-            record: PreparedDataset | ErrorIssue = error(
-                "INVALID_PREPARATION_ROUTE", "policy"
-            )
+            record: PreparedDataset | ErrorIssue = error("INVALID_PREPARATION_ROUTE", "policy")
         else:
             try:
-                record = prepare_csv(self._path, self._config)
+                if self._dataset is None:
+                    record = prepare_csv(self._path, self._config)
+                else:
+                    with self._dataset.snapshot(self._path) as source:
+                        record = prepare_csv(source, self._config)
             except InterruptedError:
                 raise
             except CSVProfileError:
                 record = error("INVALID_CSV", "invalid_input")
+            except DatasetIntegrityError:
+                record = error("INVALID_DATASET_VERSION", "policy")
             except (TypeError, ValueError):
                 record = error("INVALID_PREPARATION_CONFIG", "invalid_input")
             except OSError:
                 record = error("CSV_READ_FAILED", "permanent")
 
-        self._records[dispatch.attempt_id] = (dispatch, record)
-        return _completion(dispatch, record)
+        suffix = ""
+        if self._dataset and isinstance(record, PreparedDataset):
+            payload = [
+                self._dataset.model_dump(),
+                dispatch.model_dump(),
+                asdict(self._config),
+                record.to_dict(),
+            ]
+            digest = sha256()
+            for chunk in json.JSONEncoder(sort_keys=True).iterencode(payload):
+                digest.update(chunk.encode())
+            suffix = ":" + digest.hexdigest()
+        item = _completion(dispatch, record, suffix)
+        self._records[dispatch.attempt_id] = (item, record)
+        return item
 
     @property
     def completions(self) -> tuple[Completion, ...]:
         """Return execution receipts; acceptance remains the Supervisor's job."""
-        return tuple(
-            _completion(dispatch, record)
-            for dispatch, record in self._records.values()
-        )
+        return tuple(item for item, _ in self._records.values())
 
     def verify(self, item: Completion) -> bool:
         receipt = self._records.get(item.dispatch.attempt_id)
-        return receipt is not None and item == _completion(*receipt)
+        return receipt is not None and item == receipt[0]
 
     def resolve(self, job_id: str, output: Output) -> PreparedDataset:
         """Resolve only the exact prepared output belonging to this job."""
@@ -141,7 +159,7 @@ class CSVPreparationAdapter:
             job_id != self._job_id
             or receipt is None
             or not isinstance(receipt[1], PreparedDataset)
-            or output != _completion(*receipt).output
+            or output != receipt[0].output
         ):
             raise ValueError("Unknown CSV preparation output for this job")
         return receipt[1]

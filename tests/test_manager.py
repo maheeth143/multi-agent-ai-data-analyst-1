@@ -154,11 +154,25 @@ def test_step_exhaustion_interrupts_before_further_work(limit):
     assert not result.publication.eligible
 
 
-def test_no_authorization_no_execution():
+@pytest.mark.parametrize(
+    "flags,reason,recovery",
+    [
+        ({"authorized": False}, "POLICY_VIOLATION", "policy"),
+        ({"dataset_ready": False}, "INVALID_INPUT", "invalid_input"),
+        ({"authorized": False, "dataset_ready": False}, "POLICY_VIOLATION", "policy"),
+    ],
+)
+def test_planning_requires_authorization_and_ready_dataset(monkeypatch, flags, reason, recovery):
+    def unexpected_plan(*args):
+        pytest.fail("Planning started before authorization and dataset readiness")
+
+    monkeypatch.setattr(Planner, "plan", unexpected_plan)
     manager, run = fixture()
-    result = manager.invoke(run.model_copy(update={"authorized": False}))
-    assert result.reason == "POLICY_VIOLATION"
-    assert "execute" not in result.trace
+    result = manager.invoke(run.model_copy(update=flags))
+    assert result.reason == reason
+    assert result.planning_failure.error.recovery_class == recovery
+    assert result.trace == ("plan", "finalize")
+    assert result.workflow is None and result.publication is None
 
 
 def test_verifier_failure_cannot_unlock_dependencies(monkeypatch):

@@ -147,6 +147,49 @@ and require a stable local fixture. D2 integration still needs a trusted immutab
 version resolver and isolated execution. Durable audit storage and report approval
 remain pending.
 
+### Milestone 6D local dataset registry
+
+Use [DatasetRegistry](backend/app/dataset_registry.py) from trusted application
+code with an already admitted CSV and an independently supplied DatasetVersion.
+Each registry permits one registration per (dataset ID, version) and one binding
+per job. Only registration takes a filesystem path. Never derive it from task
+data, filenames in a proposal, or evidence references.
+
+Use this example with synthetic fixtures and a mock provider only. The Manager
+can still send a mismatched planning profile to the provider (B-03). Registry
+checks during execution do not verify the profile before planning.
+
+The Manager checks authorization and dataset readiness before calling its
+services factory. A trusted factory can raise `PlanningStopped` with a safe
+planning failure if registration checks fail. See
+[`test_factory_rejects_changed_source_before_planning`](tests/test_dataset_registry.py)
+for a digest check at binding time. The example below binds in advance and
+assumes the fixture stays unchanged until planning.
+
+```python
+registry = DatasetRegistry()
+registry.register(dataset, trusted_path)
+job = registry.bind(run.job_id, dataset, config)
+services = Services(provider, job.router, job, job.verify)
+outcome = Manager(lambda _: services).invoke(run)
+```
+
+Omit config for D2's default preparation. Keep job.source as the immutable,
+path-free job and dataset reference. Use job.resolve(job.source, revision_id,
+output) with the exact Supervisor-selected Output. It checks the latest attempt
+per specialist in the current execution revision and rechecks the original
+SHA-256. The job.completions history records execution only. Supervisor and
+audit decisions still govern use of results.
+
+The synchronous registry uses temporary verified copies for D2's path-based
+readers. It assumes trusted local directories and adds file I/O. It provides
+no durable storage, isolation or upload admission. Prepared evidence binds
+the original version, dispatch, configuration and prepared result in memory.
+Persisting transformed versions, EDA and auditing preparation remain pending.
+The independent auditor still supports only the quality-only plan.
+
+Run `.venv\Scripts\python.exe -m pytest tests/test_dataset_registry.py` locally.
+
 ### Specialist integration for D2 and D3
 
 These are internal Python contracts. The controlled catalog in
