@@ -10,7 +10,7 @@ from pydantic import PositiveInt
 
 from backend.app.agent_contracts import ContractModel, NonBlankText, TaskId
 from backend.app.llm_provider import LLMProvider
-from backend.app.planner import CATALOG_VERSION
+from backend.app.planner import CATALOG_VERSION, failure
 from backend.app.planning import PlanningFailure, PlanningRequest
 from backend.app.router import Router, RoutingContext, RoutingOutcome
 from backend.app.scheduler import Capacity
@@ -217,8 +217,12 @@ class Manager:
     def __init__(self, services: Callable[[Run], Services]):
         def plan(state: Control):
             run = state["run"]
-            ports = services(run)
             try:
+                if run.authorized is not True:
+                    raise PlanningStopped(failure("POLICY_VIOLATION", "Run is not authorized."))
+                if run.dataset_ready is not True:
+                    raise PlanningStopped(failure("INVALID_INPUT", "Dataset is not ready."))
+                ports = services(run)
                 job = Supervisor(
                     run.job_id,
                     run.request,

@@ -66,6 +66,8 @@ def failure(code: str, message: str, status="rejected") -> PlanningFailure:
     recovery = "unsupported" if status == "unsupported" else "invalid_input"
     if code == "PROVIDER_FAILURE":
         recovery = "transient"
+    elif code == "POLICY_VIOLATION":
+        recovery = "policy"
     return PlanningFailure(
         status=status,
         error=ErrorIssue(
