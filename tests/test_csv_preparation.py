@@ -119,3 +119,38 @@ def test_serialization_is_json_friendly(tmp_path: Path) -> None:
     assert payload["rows"] == [["1"]]
     assert payload["row_count"] == 1
     assert payload["column_count"] == 1
+
+
+def test_combined_preparation_applies_transformations_before_row_filtering(
+    tmp_path: Path,
+) -> None:
+    path = write_csv(
+        tmp_path,
+        "name,score,notes,unused\n"
+        "Ada,,ok,\n"
+        "Ada,,ok,\n"
+        "Bob,7,,z\n",
+    )
+    original = path.read_bytes()
+
+    result = prepare_csv(
+        path,
+        PreparationConfig(
+            drop_columns=("unused",),
+            rename_columns=(("score", "points"),),
+            fill_missing=(("score", "0"),),
+            drop_rows_with_missing=True,
+            drop_duplicate_rows=True,
+        ),
+    )
+
+    assert result.columns == ("name", "points", "notes")
+    assert result.rows == (("Ada", "0", "ok"),)
+    assert result.applied_operations == (
+        "drop_columns",
+        "rename_columns",
+        "fill_missing",
+        "drop_rows_with_missing",
+        "drop_duplicate_rows",
+    )
+    assert path.read_bytes() == original
