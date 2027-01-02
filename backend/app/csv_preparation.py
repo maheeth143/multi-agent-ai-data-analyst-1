@@ -127,14 +127,19 @@ def prepare_csv(
     output_rows: list[tuple[str, ...]] = []
     seen: set[tuple[str, ...]] = set()
     for record in records:
-        if config.drop_rows_with_missing and any(not value.strip() for value in record):
-            continue
         transformed = tuple(
             fill.get(columns[index], value) if not value.strip() else value
             for index, value in ((i, record[i]) for i in keep_indices)
         )
+
+        if config.drop_rows_with_missing and any(
+            not value.strip() for value in transformed
+        ):
+            continue
+
         if config.drop_duplicate_rows and transformed in seen:
             continue
+
         seen.add(transformed)
         output_rows.append(transformed)
 
