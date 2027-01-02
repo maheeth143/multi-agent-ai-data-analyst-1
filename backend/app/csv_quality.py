@@ -1,8 +1,11 @@
 """In-memory quality binding for trusted local CSV fixtures, one instance per run."""
 
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
 from hashlib import sha256
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from pydantic import Field
 
@@ -24,6 +27,10 @@ CSV_QUALITY = Registration(
 )
 
 
+class DatasetIntegrityError(ValueError):
+    pass
+
+
 class DatasetVersion(ContractModel):
     dataset_id: NonBlankText
     version: NonBlankText
@@ -31,12 +38,24 @@ class DatasetVersion(ContractModel):
 
     def read(self, path: Path) -> bytes:
         if path.suffix.lower() != ".csv" or not path.is_file():
-            raise ValueError("Expected CSV file")
+            raise DatasetIntegrityError("Expected CSV file")
         with path.open("rb") as source:
             data = source.read(MAX_FILE_SIZE_BYTES + 1)
         if len(data) > MAX_FILE_SIZE_BYTES or sha256(data).hexdigest() != self.sha256:
-            raise ValueError("Invalid CSV size or content")
+            raise DatasetIntegrityError("Invalid CSV size or content")
         return data
+
+    @contextmanager
+    def snapshot(self, path: Path) -> Iterator[Path]:
+        """Give path-based readers a private copy of the exact verified bytes."""
+        data = self.read(path)
+        with TemporaryDirectory() as directory:
+            copy = Path(directory) / "source.csv"
+            copy.write_bytes(data)
+            del data
+            yield copy
+            self.read(copy)
+            self.read(path)
 
 
 def _completion(
@@ -75,7 +94,17 @@ def _completion(
 class CSVQualityAdapter:
     """The trusted caller binds the file. No path comes from a task or reference."""
 
-    def __init__(self, job_id: str, path: Path, dataset: DatasetVersion | None = None):
+    def __init__(
+        self,
+        job_id: str,
+        path: Path,
+        dataset: DatasetVersion | None = None,
+        *,
+        snapshot: bool = False,
+    ):
+        if snapshot and dataset is None:
+            raise ValueError("Snapshot requires a dataset version")
+        self._snapshot = snapshot
         self._job_id = job_id
         self._path = path
         self._dataset = dataset
@@ -114,11 +143,15 @@ class CSVQualityAdapter:
             record = error("INVALID_QUALITY_ROUTE", "policy")
         else:
             try:
-                if self._dataset:
-                    self._dataset.read(self._path)
-                record = profile_csv(self._path)
-                if self._dataset:
-                    self._dataset.read(self._path)
+                if self._snapshot and self._dataset:
+                    with self._dataset.snapshot(self._path) as source:
+                        record = profile_csv(source)
+                else:
+                    if self._dataset:
+                        self._dataset.read(self._path)
+                    record = profile_csv(self._path)
+                    if self._dataset:
+                        self._dataset.read(self._path)
             except CSVProfileError:
                 record = error("INVALID_CSV", "invalid_input")
             except ValueError:
